@@ -6,7 +6,7 @@
 /*   By: imelkonj <imelkonj@student.42barcelon      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/17 21:28:33 by imelkonj          #+#    #+#             */
-/*   Updated: 2026/11/18 18:04:02 by imelkonj         ###   ########.fr       */
+/*   Updated: 2026/11/18 21:10:52 by imelkonj         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -37,5 +37,6 @@ typedef struct s_options
     int         start;
 }   t_options;
 
+t_options	parse_options(int argc, char **argv);
 
 #endif
