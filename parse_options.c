@@ -6,7 +6,7 @@
 /*   By: imelkonj <imelkonj@student.42barcelon      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/17 21:28:57 by imelkonj          #+#    #+#             */
-/*   Updated: 2026/11/19 16:59:20 by imelkonj         ###   ########.fr       */
+/*   Updated: 2026/11/25 16:35:07 by felixrod         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,7 +14,7 @@
 
 static t_strategy	get_strategy(char *arg, int *found)
 {
-	int					i;
+	int				i;
 	t_strategy_map	strategies[4];
 
 	strategies[0].flag = "--simple";
@@ -29,7 +29,8 @@ static t_strategy	get_strategy(char *arg, int *found)
 	*found = 0;
 	while (i < 4)
 	{
-		if (ft_strncmp(arg, strategies[i].flag, ft_strlen(arg)) == 0)
+		if (ft_strncmp(arg, strategies[i].flag,
+					   ft_strlen(strategies[i].flag) + 1) == 0)
 		{
 			*found = 1;
 			return (strategies[i].strategy);
@@ -39,39 +40,61 @@ static t_strategy	get_strategy(char *arg, int *found)
 	return (ADAPTIVE);
 }
 
-static void	handle_selected(t_options *opt, char **argv, int *found)
+static char	*get_strategy_name(t_strategy strategy)
 {
-	opt->strategy = get_strategy(argv[opt->start], found);
-	if (*found)
-	{
-		opt->strategy_selected = 1;
-		opt->start++;
-	}
+	char *strategy_name[4];
+	strategy_name[0] = "Simple";
+	strategy_name[1] = "Medium";
+	strategy_name[2] = "Complex";
+	strategy_name[3] = "Adaptive";
+	return (strategy_name[strategy]);
+}
+
+static void	handle_error(void)
+{
+	ft_putstr_fd("Error\n", 2);
+	exit(EXIT_FAILURE);
+}
+
+static void	handle_selected(t_options *opt, char **argv)
+{
+	int			found;
+	t_strategy	strategy;
+
+	if (ft_strncmp(argv[opt->start], "--bench", ft_strlen("--bench") + 1) == 0)
+		opt->bench = 1;
 	else
 	{
-		ft_putstr_fd("Warning> Unkown option; ", 2);
-		ft_putendl_fd(argv[opt->start], 2);
-		ft_putendl_fd("Usiing default strategy: ADAPTIVE", 2);
+		strategy = get_strategy(argv[opt->start], &found);
+		if (found)
+		{
+			if (opt->strategy_selected)
+				handle_error();
+			opt->strategy = strategy;
+			opt->strategy_selected = 1;
+		}
+		else
+		{
+			ft_putstr_fd("Warning> Unkown option -> ", 2);
+			ft_putendl_fd(argv[opt->start], 2);
+		}
 	}
+	opt->start++;
 }
 
 t_options	parse_options(int argc, char **argv)
 {
 	t_options	opt;
-	int	found;
 
 	opt.bench = 0;
+	opt.strategy_selected = 0;
 	opt.strategy = ADAPTIVE;
 	opt.start = 1;
-	if (opt.start < argc && ft_strncmp(argv[opt.start],
-			"--bench", ft_strlen("--bench")) == 0)
+	while (opt.start < argc && (ft_strncmp(argv[opt.start], "--", 2) == 0))
 	{
-		opt.bench = 1;
-		opt.start++;
+		handle_selected(&opt, argv);
 	}
-	if (opt.start < argc)
-	{
-		handle_selected(&opt, argv, &found);
-	}
+	ft_putstr_fd("Selecting strategy option -> ", 2);
+	ft_putendl_fd(get_strategy_name(opt.strategy), 2);
 	return (opt);
 }

@@ -61,9 +61,6 @@ SRC_FILES   = $(SRC_CHARS) $(SRC_MEM) $(SRC_STR) $(SRC_ADD) $(SRC_LSTS)
 
 OBJS        = $(SRC_FILES:.c=.o)
 
-# Lista de ejecutables de test a borrar
-TEST_BINS  = $(SRC_FILES:ft_%.c=test_%)
-
 # ============================================================================== 
 # 5. REGLAS PRINCIPALES
 # ==============================================================================
@@ -88,7 +85,7 @@ clean:
 	@$(RM) $(OBJS)
 	@printf "$(RED)	%-20s$(DEF_COLOR) - Objetos temporales (.o) eliminados.\n" "[LIMPIANDO]"
 
-fclean: clean tclean
+fclean: clean
 	@$(RM) $(NAME)
 	@printf "$(RED)	%-20s$(DEF_COLOR) - Librería $(CYAN)%s$(DEF_COLOR) eliminada.\n" "[LIMPIANDO TODO]" "$(NAME)"
 
