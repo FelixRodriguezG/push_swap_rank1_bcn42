@@ -3,10 +3,10 @@
 #                                                         :::      ::::::::    #
 #    Makefile                                           :+:      :+:    :+:    #
 #                                                     +:+ +:+         +:+      #
-#    By: imelkonj <imelkonj@student.42barcelon      +#+  +:+       +#+         #
+#    By: felix <felix@student.42.fr>                +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2026/11/17 21:28:12 by imelkonj          #+#    #+#              #
-#    Updated: 2026/11/18 21:03:21 by imelkonj         ###   ########.fr        #
+#    Updated: 2026/11/27 13:36:52 by felix            ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -51,7 +51,7 @@ WHITE       = \033[38;2;255;255;255m
 # 4. ARCHIVOS FUENTE Y OBJETOS
 # ==============================================================================
 		
-SRCS_MANDATORY = main.c parse_options.c 
+SRCS_MANDATORY = main.c parse_options.c parse_numbers.c 
 SRCS_BONUS     = checker.c
 
 #  SRC_FILES = $(SRCS_BONUS) $(SRCS_MANDATORY)  <-- DESCOMPENTAR SI HAY BONUS
