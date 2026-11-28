@@ -6,7 +6,7 @@
 /*   By: felix <felix@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/17 21:28:33 by imelkonj          #+#    #+#             */
-/*   Updated: 2026/11/27 18:51:26 by felix            ###   ########.fr       */
+/*   Updated: 2026/11/29 00:23:28 by felix            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -45,8 +45,11 @@ typedef struct s_stack
 
 } t_stack;
 
-t_stack	*stack_new(int value);
-t_stack *parse_numbers(int argc, char **argv, int start);
-t_options parse_options(int argc, char **argv);
+void		stack_add_back(t_stack **stack, t_stack *node);
+void		stack_clear(t_stack **stack);
+int 		stack_contains(const t_stack *stack, int value);
+t_stack		*stack_new(int value);
+t_stack 	*parse_numbers(int argc, char **argv, int start);
+t_options 	parse_options(int argc, char **argv);
 
 #endif

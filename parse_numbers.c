@@ -6,7 +6,7 @@
 /*   By: felix <felix@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/27 13:17:42 by felix             #+#    #+#             */
-/*   Updated: 2026/11/27 18:46:37 by felix            ###   ########.fr       */
+/*   Updated: 2026/11/29 00:30:15 by felix            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -51,10 +51,9 @@ static void	skip_spaces(const char **str)
         (*str)++;
 }
 
-static int		parse_argument(const char *arg, t_stack **a)
+static int	parse_argument(const char *arg, t_stack **a)
 {
 	int value;
-	(void)a;
 	
 	if (!arg)
     return (0);
@@ -63,17 +62,16 @@ static int		parse_argument(const char *arg, t_stack **a)
 		return (0);
     while (*arg)
     {
-		if(parse_int(&arg, &value))
-			printf("Value: %d\n", value);
-			//(*a)->value = value;
-		else
-			return (0);
-		skip_spaces(&arg);
-	}
+			if(parse_int(&arg, &value))
+				*a = stack_new(value);
+			else
+				return (0);
+			skip_spaces(&arg);
+		}
     return (1);
 }
 
-t_stack *parse_numbers(int argc, char **argv, int start)
+t_stack	*parse_numbers(int argc, char **argv, int start)
 {
 	t_stack	*stack;
 
