@@ -6,7 +6,7 @@
 /*   By: felix <felix@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/27 13:17:42 by felix             #+#    #+#             */
-/*   Updated: 2026/11/29 00:30:15 by felix            ###   ########.fr       */
+/*   Updated: 2026/11/29 12:57:56 by felix            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,58 +17,71 @@ static int	is_int_limit(long res)
 	return (res > INT_MAX || res < INT_MIN);
 }
 
+static void	skip_spaces(const char **str)
+{
+	while (**str == ' ' || **str == '\t')
+		(*str)++;
+}
+
+static int	parse_sign(const char **str)
+{
+	int	sign;
+
+	sign = 1;
+	if (**str == '-' || **str == '+')
+	{
+		if (**str == '-')
+			sign = -1;
+		(*str)++;
+	}
+	return (sign);
+}
+
 static int	parse_int(const char **str, int *value)
 {
 	long	result;
 	int		sign;
 
-    sign = 1;
-	if (**str == '-' || **str == '+')
-    {
-        if (**str == '-')
-            sign = -1;
-        (*str)++;
-    }
+	sign = parse_sign(str);
 	if (!ft_isdigit(**str))
-        return (0);
+		return (0);
 	result = 0;
-    while (ft_isdigit(**str))
-    {
-        result = (result * 10) + (**str - '0');
+	while (ft_isdigit(**str))
+	{
+		result = (result * 10) + (**str - '0');
 		if (is_int_limit(result * sign))
 			return (0);
-    	(*str)++;
-    }
-	if (**str != '\0' && **str != ' ')
+		(*str)++;
+	}
+	if (**str != '\0' && **str != ' ' && **str != '\t')
 		return (0);
 	*value = (int)(result * sign);
-    return (1);
+	return (1);
 }
 
-static void	skip_spaces(const char **str)
+static int	parse_argument(const char *arg, t_stack **stack)
 {
-    while (**str == ' ' || **str == '\t')
-        (*str)++;
-}
+	int		value;
+	t_stack	*node;
 
-static int	parse_argument(const char *arg, t_stack **a)
-{
-	int value;
-	
 	if (!arg)
-    return (0);
+		return (0);
 	skip_spaces(&arg);
 	if (!*arg)
 		return (0);
-    while (*arg)
-    {
-			if(parse_int(&arg, &value))
-				*a = stack_new(value);
-			else
-				return (0);
-			skip_spaces(&arg);
-		}
-    return (1);
+	while (*arg)
+	{
+		if (!parse_int(&arg, &value))
+			return (0);
+		if (stack_contains(*stack, value))
+			return (0);
+		node = stack_new(value);
+		if (!node)
+			return (0);
+		stack_add_back(stack, node);
+		skip_spaces(&arg);
+	}
+	return (1);
 }
 
 t_stack	*parse_numbers(int argc, char **argv, int start)
@@ -80,6 +93,7 @@ t_stack	*parse_numbers(int argc, char **argv, int start)
 	{
 		if (!parse_argument(argv[start], &stack))
 		{
+			stack_clear(&stack);
 			ft_putendl_fd("Error", 2);
 			exit(EXIT_FAILURE);
 		}
@@ -87,15 +101,3 @@ t_stack	*parse_numbers(int argc, char **argv, int start)
 	}
 	return (stack);
 }
-
-/*
-5. ¿Cuáles son los pasos de parse_int()?
-Suponiendo que parse_argument() ya ha saltado los espacios:
-1. Inicializar el acumulador y el signo.
-2. Detectar un posible signo.
-3. Garantizar que existe al menos un dígito.
-4. Recorrer y convertir los dígitos, comprobando el rango.
-5. Comprobar que el siguiente carácter es un separador válido o '\0'.
-6. Guardar el número convertido en *value.
-7. Retornar 1 si todo ha ido bien o 0 si hay un error.8
-*/

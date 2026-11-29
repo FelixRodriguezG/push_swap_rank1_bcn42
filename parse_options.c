@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   parse_options.c                                    :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: imelkonj <imelkonj@student.42barcelon      +#+  +:+       +#+        */
+/*   By: felix <felix@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/17 21:28:57 by imelkonj          #+#    #+#             */
-/*   Updated: 2026/11/25 16:35:07 by felixrod         ###   ########.fr       */
+/*   Updated: 2026/11/29 12:58:50 by felix            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -30,7 +30,7 @@ static t_strategy	get_strategy(char *arg, int *found)
 	while (i < 4)
 	{
 		if (ft_strncmp(arg, strategies[i].flag,
-					   ft_strlen(strategies[i].flag) + 1) == 0)
+				ft_strlen(strategies[i].flag) + 1) == 0)
 		{
 			*found = 1;
 			return (strategies[i].strategy);
@@ -42,7 +42,8 @@ static t_strategy	get_strategy(char *arg, int *found)
 
 static char	*get_strategy_name(t_strategy strategy)
 {
-	char *strategy_name[4];
+	char	*strategy_name[4];
+
 	strategy_name[0] = "Simple";
 	strategy_name[1] = "Medium";
 	strategy_name[2] = "Complex";
