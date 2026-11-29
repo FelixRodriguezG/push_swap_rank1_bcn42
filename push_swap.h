@@ -6,7 +6,7 @@
 /*   By: felix <felix@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/17 21:28:33 by imelkonj          #+#    #+#             */
-/*   Updated: 2026/11/29 19:21:29 by felix            ###   ########.fr       */
+/*   Updated: 2026/11/29 22:41:06 by felix            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -52,11 +52,23 @@ int 		stack_contains(const t_stack *stack, int value);
 void		stack_add_front(t_stack **stack, t_stack *node);
 void		stack_add_back(t_stack **stack, t_stack *node);
 void		stack_clear(t_stack **stack);
+int			stack_size(const t_stack *stack);
 
 // Parsing
 t_options 	parse_options(int argc, char **argv);
 t_stack 	*parse_numbers(int argc, char **argv, int start);
 int			parse_int(const char **str, int *value);
+
+// Execute strategy
+void	execute_strategy(t_stack **a, t_stack **b,
+			t_strategy strategy, double disorder);
+
+// Disorder
+double	compute_disorder(const t_stack *stack);
+
+// Algoritms
+void	simple(t_stack **a, t_stack **b);
+void	adaptive(t_stack **a, t_stack **b, double disorder);
 
 // All movements
 // ----	push movements
@@ -76,6 +88,7 @@ void	rrb(t_stack **b);
 void	rrr(t_stack **a, t_stack **b);
 
 //debuging
-void evaluate_movements(t_stack *a, t_stack *b);
+void 	evaluate_movements(t_stack *a, t_stack *b);
+void	print_stacks(t_stack *a, t_stack *b);
 #endif
 
