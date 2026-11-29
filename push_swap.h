@@ -6,7 +6,7 @@
 /*   By: felix <felix@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/17 21:28:33 by imelkonj          #+#    #+#             */
-/*   Updated: 2026/11/29 00:23:28 by felix            ###   ########.fr       */
+/*   Updated: 2026/11/29 19:21:29 by felix            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -45,11 +45,37 @@ typedef struct s_stack
 
 } t_stack;
 
+// Stack instructions
+t_stack		*stack_new(int value);
+t_stack		*stack_remove_front(t_stack **stack);
+int 		stack_contains(const t_stack *stack, int value);
+void		stack_add_front(t_stack **stack, t_stack *node);
 void		stack_add_back(t_stack **stack, t_stack *node);
 void		stack_clear(t_stack **stack);
-int 		stack_contains(const t_stack *stack, int value);
-t_stack		*stack_new(int value);
-t_stack 	*parse_numbers(int argc, char **argv, int start);
-t_options 	parse_options(int argc, char **argv);
 
+// Parsing
+t_options 	parse_options(int argc, char **argv);
+t_stack 	*parse_numbers(int argc, char **argv, int start);
+int			parse_int(const char **str, int *value);
+
+// All movements
+// ----	push movements
+void	pa(t_stack **a, t_stack **b);
+void	pb(t_stack **a, t_stack **b);
+// ----	swap movements
+void	sa(t_stack **a);
+void	sb(t_stack **b);
+void	ss(t_stack **a, t_stack **b);
+// ---- rotate movements
+void	ra(t_stack **a);
+void	rb(t_stack **b);
+void	rr(t_stack **a, t_stack **b);
+// ---- reverse rotate 
+void	rra(t_stack **a);
+void	rrb(t_stack **b);
+void	rrr(t_stack **a, t_stack **b);
+
+//debuging
+void evaluate_movements(t_stack *a, t_stack *b);
 #endif
+

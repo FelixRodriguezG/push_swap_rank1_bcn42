@@ -1,0 +1,43 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   swap_movements.c                                   :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: felix <felix@student.42.fr>                +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/11/29 15:52:46 by felix             #+#    #+#             */
+/*   Updated: 2026/11/29 16:11:34 by felix            ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
+#include "push_swap.h"
+
+static void swap(t_stack **src)
+{
+    t_stack *first;
+    t_stack *second;
+
+    if (!src || !*src || (*src)->next == *src)
+        return ;
+    first = stack_remove_front(src);
+    second = stack_remove_front(src);
+    stack_add_front(src, first);
+    stack_add_front(src, second);
+}
+
+void	sa(t_stack **a)
+{
+	swap(a);
+	ft_putendl_fd("sa", 1);
+}
+void	sb(t_stack **b)
+{
+    swap(b);
+	ft_putendl_fd("sa", 1);
+}
+void 	ss(t_stack **a, t_stack **b)
+{
+	swap(a);
+	swap(b);
+	ft_putendl_fd("ss", 1);
+}
