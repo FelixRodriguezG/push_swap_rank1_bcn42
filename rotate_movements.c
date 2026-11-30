@@ -6,7 +6,7 @@
 /*   By: felix <felix@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/29 17:00:41 by felix             #+#    #+#             */
-/*   Updated: 2026/11/29 17:32:38 by felix            ###   ########.fr       */
+/*   Updated: 2026/11/30 12:50:00 by felix            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,7 +15,7 @@
 static void	rotate(t_stack **src)
 {
     if (!src || !*src)
-        return ;
+		return ;
   *src = (*src)->next;
 }
 

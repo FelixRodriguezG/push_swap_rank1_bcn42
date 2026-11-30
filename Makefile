@@ -6,7 +6,7 @@
 #    By: felix <felix@student.42.fr>                +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2026/11/17 21:28:12 by imelkonj          #+#    #+#              #
-#    Updated: 2026/11/29 22:36:18 by felix            ###   ########.fr        #
+#    Updated: 2026/11/30 20:49:14 by felix            ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -31,7 +31,8 @@ LIBFT       = $(LIBFT_DIR)/libft.a
 HEADER      = $(INCLUDES)/push_swap.h
 
 # Definimos CFLAGS asegurando que las rutas de inclusión sean correctas
-CFLAGS      = -Wall -Wextra -Werror -g -I$(INCLUDES) -I$(LIBFT_DIR)
+CFLAGS      = -Wall -Wextra -Werror -I$(INCLUDES) -I$(LIBFT_DIR)
+DEBUG_FLAGS = -g3 -O0
 
 # ==============================================================================
 # 3. ANSI COLORS - OUTPUT FORMAT
@@ -55,7 +56,7 @@ SRCS_MANDATORY =	main.c parse_options.c parse_numbers.c stack_utils.c \
 					swap_movements.c push_movements.c rotate_movements.c \
 					reverse_rotate_movements.c debug.c parse_int.c \
 					stack_create.c stack_remove.c compute_disorder.c \
-					execute_strategy.c simple.c
+					execute_strategy.c simple.c medium.c stack_index.c
 SRCS_BONUS     =	checker.c
 
 #  SRC_FILES = $(SRCS_BONUS) $(SRCS_MANDATORY)  <-- DESCOMPENTAR SI HAY BONUS
@@ -102,4 +103,16 @@ re: fclean
 	@printf "$(YELLOW)    %-20s$(DEF_COLOR) - Recompilando todo el proyecto...\n\n" "[ RECOMPILANDO ]"
 	@make all
 
-.PHONY: all clean fclean re
+# ==============================================================================
+# 7. DEBUG MODE
+# ==============================================================================
+gdb: debug
+	@gdb --args ./$(NAME) $(ARGS)
+
+debug:
+	@$(MAKE) fclean
+	@printf "$(YELLOW)[ DEBUG MODE ]$(DEF_COLOR)\n"
+	@$(MAKE) all CFLAGS="$(CFLAGS) $(DEBUG_FLAGS)"
+
+	
+.PHONY: all clean fclean re debug

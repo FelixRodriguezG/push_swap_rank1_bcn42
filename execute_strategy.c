@@ -6,7 +6,7 @@
 /*   By: felix <felix@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/29 22:26:05 by felix             #+#    #+#             */
-/*   Updated: 2026/11/29 22:39:03 by felix            ###   ########.fr       */
+/*   Updated: 2026/11/30 20:40:52 by felix            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,4 +18,9 @@ void	execute_strategy(t_stack **a, t_stack **b,
 	(void)disorder;
 	if (strategy == SIMPLE)
 		simple(a, b);
+	else if (strategy == MEDIUM)
+	{
+		ft_putendl_fd("Executing MEDIUM", 2);
+		medium(a, b);
+	}
 }

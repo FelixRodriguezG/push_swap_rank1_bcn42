@@ -6,7 +6,7 @@
 /*   By: felix <felix@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/18 20:42:14 by imelkonj          #+#    #+#             */
-/*   Updated: 2026/11/29 22:32:06 by felix            ###   ########.fr       */
+/*   Updated: 2026/11/30 13:02:53 by felix            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -27,8 +27,8 @@ int main(int argc, char **argv)
 	//evaluate_movements(a, b);
 	disorder = compute_disorder(a);
 	execute_strategy(&a, &b, opt.strategy, disorder);
-	print_stacks(a, b);
-	stack_clear(&a);
-	stack_clear(&b);
+	//print_stacks(a, b);
+	//stack_clear(&a);
+	//stack_clear(&b);
 	return (0);
 }
