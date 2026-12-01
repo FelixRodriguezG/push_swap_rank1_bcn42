@@ -6,7 +6,7 @@
 /*   By: felix <felix@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/27 13:17:42 by felix             #+#    #+#             */
-/*   Updated: 2026/11/29 19:12:34 by felix            ###   ########.fr       */
+/*   Updated: 2026/12/01 19:14:27 by felix            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -53,8 +53,7 @@ t_stack	*parse_numbers(int argc, char **argv, int start)
 		if (!parse_argument(argv[start], &stack))
 		{
 			stack_clear(&stack);
-			ft_putendl_fd("Error", 2);
-			exit(EXIT_FAILURE);
+			handle_error();
 		}
 		start++;
 	}

@@ -6,7 +6,7 @@
 /*   By: felix <felix@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/29 19:14:56 by felix             #+#    #+#             */
-/*   Updated: 2026/11/30 13:22:43 by felix            ###   ########.fr       */
+/*   Updated: 2026/12/01 23:07:49 by felix            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -20,7 +20,7 @@ t_stack	*stack_new(int value)
 	if (!node)
 		return (NULL);
 	node->value = value;
-    node->index = -1;
+	node->index = -1;
 	node->prev = node;
 	node->next = node;
 	return (node);

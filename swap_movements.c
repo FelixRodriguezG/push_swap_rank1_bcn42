@@ -6,7 +6,7 @@
 /*   By: felix <felix@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/29 15:52:46 by felix             #+#    #+#             */
-/*   Updated: 2026/11/30 12:50:22 by felix            ###   ########.fr       */
+/*   Updated: 2026/12/01 23:49:54 by felix            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,30 +14,45 @@
 
 static void swap(t_stack **src)
 {
-    t_stack *first;
-    t_stack *second;
+	t_stack *first;
+	t_stack *second;
 
-    if (!src || !*src || (*src)->next == *src)
-        return ;
-    first = stack_remove_front(src);
-    second = stack_remove_front(src);
-    stack_add_front(src, first);
-    stack_add_front(src, second);
+	if (!src || !*src || (*src)->next == *src)
+		return ;
+	first = stack_remove_front(src);
+	second = stack_remove_front(src);
+	stack_add_front(src, first);
+	stack_add_front(src, second);
 }
 
-void	sa(t_stack **a)
+void	sa(t_stack **a, t_bench *stats)
 {
 	swap(a);
+	if (stats->enabled)
+	{
+		stats->sa++;
+		stats->total_operations++;
+	}
 	ft_putendl_fd("sa", 1);
 }
-void	sb(t_stack **b)
+void	sb(t_stack **b, t_bench *stats)
 {
-    swap(b);
-	ft_putendl_fd("sa", 1);
+	swap(b);
+	if (stats->enabled)
+	{
+		stats->sb++;
+		stats->total_operations++;
+	}
+	ft_putendl_fd("sb", 1);
 }
-void 	ss(t_stack **a, t_stack **b)
+void 	ss(t_stack **a, t_stack **b, t_bench *stats)
 {
 	swap(a);
 	swap(b);
+	if (stats->enabled)
+	{
+		stats->ss++;
+		stats->total_operations++;
+	}
 	ft_putendl_fd("ss", 1);
 }

@@ -6,13 +6,13 @@
 /*   By: felix <felix@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/29 19:06:34 by felix             #+#    #+#             */
-/*   Updated: 2026/11/29 22:33:00 by felix            ###   ########.fr       */
+/*   Updated: 2026/12/01 23:12:42 by felix            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "push_swap.h"
 
-static void print_stack(t_stack *stack)
+static void	print_stack(t_stack *stack)
 {
 	t_stack *head;
 	char *num;

@@ -6,7 +6,7 @@
 /*   By: felix <felix@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/17 21:28:57 by imelkonj          #+#    #+#             */
-/*   Updated: 2026/11/29 12:58:50 by felix            ###   ########.fr       */
+/*   Updated: 2026/12/01 23:33:22 by felix            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -40,30 +40,13 @@ static t_strategy	get_strategy(char *arg, int *found)
 	return (ADAPTIVE);
 }
 
-static char	*get_strategy_name(t_strategy strategy)
-{
-	char	*strategy_name[4];
-
-	strategy_name[0] = "Simple";
-	strategy_name[1] = "Medium";
-	strategy_name[2] = "Complex";
-	strategy_name[3] = "Adaptive";
-	return (strategy_name[strategy]);
-}
-
-static void	handle_error(void)
-{
-	ft_putstr_fd("Error\n", 2);
-	exit(EXIT_FAILURE);
-}
-
 static void	handle_selected(t_options *opt, char **argv)
 {
 	int			found;
 	t_strategy	strategy;
 
 	if (ft_strncmp(argv[opt->start], "--bench", ft_strlen("--bench") + 1) == 0)
-		opt->bench = 1;
+		opt->bench.enabled = 1;
 	else
 	{
 		strategy = get_strategy(argv[opt->start], &found);
@@ -75,10 +58,7 @@ static void	handle_selected(t_options *opt, char **argv)
 			opt->strategy_selected = 1;
 		}
 		else
-		{
-			ft_putstr_fd("Warning> Unkown option -> ", 2);
-			ft_putendl_fd(argv[opt->start], 2);
-		}
+			handle_error();
 	}
 	opt->start++;
 }
@@ -87,15 +67,16 @@ t_options	parse_options(int argc, char **argv)
 {
 	t_options	opt;
 
-	opt.bench = 0;
+	opt.start = 1;
 	opt.strategy_selected = 0;
 	opt.strategy = ADAPTIVE;
-	opt.start = 1;
+	ft_bzero(&opt.bench, sizeof(t_bench));
+	opt.bench.executed_strategy = NONE;
 	while (opt.start < argc && (ft_strncmp(argv[opt.start], "--", 2) == 0))
 	{
 		handle_selected(&opt, argv);
 	}
-	ft_putstr_fd("Selecting strategy option -> ", 2);
-	ft_putendl_fd(get_strategy_name(opt.strategy), 2);
+	if (argc == opt.start)
+		handle_error();
 	return (opt);
 }

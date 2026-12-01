@@ -6,7 +6,7 @@
 /*   By: felix <felix@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/29 17:00:41 by felix             #+#    #+#             */
-/*   Updated: 2026/11/30 12:50:00 by felix            ###   ########.fr       */
+/*   Updated: 2026/12/01 23:50:43 by felix            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,26 +14,41 @@
 
 static void	rotate(t_stack **src)
 {
-    if (!src || !*src)
+	if (!src || !*src)
 		return ;
-  *src = (*src)->next;
+	*src = (*src)->next;
 }
 
-void	ra(t_stack **a)
+void	ra(t_stack **a, t_bench *stats)
 {
 	rotate(a);
+	if (stats->enabled)
+	{
+		stats->ra++;
+		stats->total_operations++;
+	}
 	ft_putendl_fd("ra", 1);
 }
 
-void	rb(t_stack **b)
+void	rb(t_stack **b, t_bench *stats)
 {
 	rotate(b);
+	if (stats->enabled)
+	{
+		stats->rb++;
+		stats->total_operations++;	
+	}
 	ft_putendl_fd("rb", 1);
 }
 
-void	rr(t_stack **a, t_stack **b)
+void	rr(t_stack **a, t_stack **b, t_bench *stats)
 {
 	rotate(a);
 	rotate(b);
+	if (stats->enabled)
+	{
+		stats->rr++;
+		stats->total_operations++;
+	}
 	ft_putendl_fd("rr", 1);
 }

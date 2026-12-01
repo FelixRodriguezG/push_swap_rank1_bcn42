@@ -6,7 +6,7 @@
 /*   By: felix <felix@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/27 18:50:27 by felix             #+#    #+#             */
-/*   Updated: 2026/11/30 20:28:32 by felix            ###   ########.fr       */
+/*   Updated: 2026/12/01 23:17:36 by felix            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,25 +14,25 @@
 
 int  stack_position(const t_stack *stack, const t_stack *target)
 {
-    int     position;
-	const 	t_stack	*head;
+	const t_stack	*head;
+	int				position;
 
-    head = stack;
-    position = 0;
+	head = stack;
+	position = 0;
 	if (!stack || !target)
 		return (-1);
 	if (stack == target)
 		return (position);
 	stack = stack->next;
-    position++;
+	position++;
 	while (stack != head)
 	{
 		if (stack == target)
 			return (position);
-        stack = stack->next;
+		stack = stack->next;
 		position++;
 	}
-    return (-1);
+	return (-1);
 } 
 
 int	stack_contains(const t_stack *stack, int value)
@@ -73,37 +73,48 @@ int	stack_size(const t_stack *stack)
 }
 
 static void	rotate_to_target(t_stack **stack, t_stack *target,
-				char stack_id, int reverse)
+								t_operation operation, t_bench *stats)
 {
 	while (*stack != target)
 	{
-		if (stack_id == 'a' && reverse == 0)
-			ra(stack);
-		else if (stack_id == 'a' && reverse == 1)
-			rra(stack);
-		else if (stack_id == 'b' && reverse == 0)
-			rb(stack);
-		else if (stack_id == 'b' && reverse == 1)
-			rrb(stack);
+		if (operation == RA)
+			ra(stack, stats);
+		else if (operation == RRA)
+			rra(stack, stats);
+		else if (operation == RB)
+			rb(stack, stats);
+		else if (operation == RRB)
+			rrb(stack, stats);
+		else
+			return ;
 	}
 }
 
-void move_to_top(t_stack **stack, t_stack *target, char stack_id)
+void move_to_top(t_stack **stack, t_stack *target, 
+					char stack_id, t_bench *stats)
 {
-    int size;
-    int position;
-    int middle;
-
-    if (!stack || !*stack || !target 
+	t_operation	operation;
+	int 		position;
+	
+	if (!stack || !*stack || !target
 		|| (stack_id != 'a' && stack_id != 'b'))
 		return ;
-    position = stack_position(*stack, target);
-    if (position == -1)
+	position = stack_position(*stack, target);
+	if (position == -1)
 		return ;
-    size = stack_size(*stack);
-    middle = size / 2;
-	if (position <= middle)
-		rotate_to_target(stack, target, stack_id, 0);
+	if (position <= stack_size(*stack) / 2)
+	{
+		if (stack_id == 'a')
+			operation = RA;
+		else
+			operation = RB;
+	}
 	else
-		rotate_to_target(stack, target, stack_id, 1);
+	{
+		if (stack_id == 'a')
+			operation = RRA;
+		else
+			operation = RRB;
+	}
+	rotate_to_target(stack, target, operation, stats);
 }

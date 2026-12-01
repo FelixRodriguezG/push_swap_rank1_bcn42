@@ -6,21 +6,30 @@
 /*   By: felix <felix@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/29 22:26:05 by felix             #+#    #+#             */
-/*   Updated: 2026/11/30 20:40:52 by felix            ###   ########.fr       */
+/*   Updated: 2026/12/01 22:18:57 by felix            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "push_swap.h"
 
-void	execute_strategy(t_stack **a, t_stack **b,
-							t_strategy strategy, double disorder)
-{
-	(void)disorder;
-	if (strategy == SIMPLE)
-		simple(a, b);
-	else if (strategy == MEDIUM)
+void	execute_strategy(t_stack **a, t_stack **b, t_options *opt)
+{	
+	t_bench	*stats;
+
+	stats = &opt->bench;
+	stats->disorder = compute_disorder(*a);
+	if (stats->disorder == 0.0)
 	{
-		ft_putendl_fd("Executing MEDIUM", 2);
-		medium(a, b);
+		stats->executed_strategy = NONE;
+		return ;
 	}
+	stats->executed_strategy = opt->strategy;
+	if (opt->strategy == SIMPLE)
+		simple(a, b, stats);
+	else if (opt->strategy == MEDIUM)
+		medium(a, b, stats);
+	else if (opt->strategy == COMPLEX)
+		complex(a, b, stats);
+	else
+		stats->executed_strategy = adaptive(a, b, stats);
 }

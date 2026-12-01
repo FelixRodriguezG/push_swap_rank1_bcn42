@@ -6,94 +6,176 @@
 /*   By: felix <felix@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/17 21:28:33 by imelkonj          #+#    #+#             */
-/*   Updated: 2026/11/30 20:38:27 by felix            ###   ########.fr       */
+/*   Updated: 2026/12/01 23:43:53 by felix            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #ifndef PUSH_SWAP_H
-#define PUSH_SWAP_H
+# define PUSH_SWAP_H
 
-#include "libft.h"
+# include "libft.h"
+# include <stdlib.h>
+
+/* ************************************************************************** */
+/*                                   ENUMS                                    */
+/* ************************************************************************** */
 
 typedef enum e_strategy
 {
 	SIMPLE,
 	MEDIUM,
 	COMPLEX,
-	ADAPTIVE
-} t_strategy;
+	ADAPTIVE,
+	NONE
+}	t_strategy;
+
+typedef enum e_operation
+{
+	SA,
+	SB,
+	SS,
+	PA,
+	PB,
+	RA,
+	RB,
+	RR,
+	RRA,
+	RRB,
+	RRR
+}	t_operation;
+
+/* ************************************************************************** */
+/*                                 STRUCTURES                                 */
+/* ************************************************************************** */
 
 typedef struct s_strategy_map
 {
 	char		*flag;
 	t_strategy	strategy;
-} t_strategy_map;
+}	t_strategy_map;
+
+typedef struct s_bench
+{
+	int			enabled;
+	double		disorder;
+	t_strategy	executed_strategy;
+	int			total_operations;
+	int			sa;
+	int			sb;
+	int			ss;
+	int			pa;
+	int			pb;
+	int			ra;
+	int			rb;
+	int			rr;
+	int			rra;
+	int			rrb;
+	int			rrr;
+}	t_bench;
 
 typedef struct s_options
 {
-	int			bench;
-	int			strategy_selected;
 	t_strategy	strategy;
+	int			strategy_selected;
 	int			start;
-} t_options;
+	t_bench		bench;
+}	t_options;
 
 typedef struct s_stack
 {
-	int 			value;
+	int				value;
 	int				index;
 	struct s_stack	*prev;
 	struct s_stack	*next;
+}	t_stack;
 
-} t_stack;
+/* ************************************************************************** */
+/*                                   PARSING                                  */
+/* ************************************************************************** */
 
-// Stack instructions
-t_stack		*stack_new(int value);
-t_stack		*stack_remove_front(t_stack **stack);
-void    	assign_index(t_stack *a);
-void		stack_add_front(t_stack **stack, t_stack *node);
-void		stack_add_back(t_stack **stack, t_stack *node);
-void 		move_to_top(t_stack **stack, t_stack *target, char stack_id);
-void		stack_clear(t_stack **stack);
-int 		stack_contains(const t_stack *stack, int value);
-int			stack_position(const t_stack *stack, const t_stack *target);
-int			stack_size(const t_stack *stack);
-
-// Parsing
-t_options 	parse_options(int argc, char **argv);
-t_stack 	*parse_numbers(int argc, char **argv, int start);
+t_options	parse_options(int argc, char **argv);
+t_stack		*parse_numbers(int argc, char **argv, int start);
 int			parse_int(const char **str, int *value);
 
-// Execute strategy
-void		execute_strategy(t_stack **a, t_stack **b,
-			t_strategy strategy, double disorder);
+/* ************************************************************************** */
+/*                              STACK MANAGEMENT                              */
+/* ************************************************************************** */
 
-// Disorder
+t_stack		*stack_new(int value);
+t_stack		*stack_remove_front(t_stack **stack);
+void		stack_add_front(t_stack **stack, t_stack *node);
+void		stack_add_back(t_stack **stack, t_stack *node);
+void		stack_clear(t_stack **stack);
+
+/* ************************************************************************** */
+/*                                STACK UTILS                                 */
+/* ************************************************************************** */
+
+int			stack_size(const t_stack *stack);
+int			stack_contains(const t_stack *stack, int value);
+int			stack_position(const t_stack *stack, const t_stack *target);
+void		assign_index(t_stack *a);
+void		move_to_top(t_stack **stack, t_stack *target,
+				char stack_id, t_bench *stats);
 double		compute_disorder(const t_stack *stack);
 
-// Algoritms
-void		simple(t_stack **a, t_stack **b);
-void		medium(t_stack **a, t_stack **b);
-void		adaptive(t_stack **a, t_stack **b, double disorder);
+/* ************************************************************************** */
+/*                                 STRATEGIES                                 */
+/* ************************************************************************** */
 
-// All movements
-// ----	push movements
-void		pa(t_stack **a, t_stack **b);
-void		pb(t_stack **a, t_stack **b);
-// ----	swap movements
-void		sa(t_stack **a);
-void		sb(t_stack **b);
-void		ss(t_stack **a, t_stack **b);
-// ---- rotate movements
-void		ra(t_stack **a);
-void		rb(t_stack **b);
-void		rr(t_stack **a, t_stack **b);
-// ---- reverse rotate 
-void		rra(t_stack **a);
-void		rrb(t_stack **b);
-void		rrr(t_stack **a, t_stack **b);
+void		execute_strategy(t_stack **a, t_stack **b, t_options *opt);
+void		simple(t_stack **a, t_stack **b, t_bench *stats);
+void		medium(t_stack **a, t_stack **b, t_bench *stats);
+void		complex(t_stack **a, t_stack **b, t_bench *stats);
+t_strategy	adaptive(t_stack **a, t_stack **b, t_bench *stats);
 
-//debuging
-void 		evaluate_movements(t_stack *a, t_stack *b);
+/* ************************************************************************** */
+/*                              SWAP OPERATIONS                               */
+/* ************************************************************************** */
+
+void		sa(t_stack **a, t_bench *stats);
+void		sb(t_stack **b, t_bench *stats);
+void		ss(t_stack **a, t_stack **b, t_bench *stats);
+
+/* ************************************************************************** */
+/*                              PUSH OPERATIONS                               */
+/* ************************************************************************** */
+
+void		pa(t_stack **a, t_stack **b, t_bench *stats);
+void		pb(t_stack **a, t_stack **b, t_bench *stats);
+
+/* ************************************************************************** */
+/*                             ROTATE OPERATIONS                              */
+/* ************************************************************************** */
+
+void		ra(t_stack **a, t_bench *stats);
+void		rb(t_stack **b, t_bench *stats);
+void		rr(t_stack **a, t_stack **b, t_bench *stats);
+
+/* ************************************************************************** */
+/*                         REVERSE ROTATE OPERATIONS                          */
+/* ************************************************************************** */
+
+void		rra(t_stack **a, t_bench *stats);
+void		rrb(t_stack **b, t_bench *stats);
+void		rrr(t_stack **a, t_stack **b, t_bench *stats);
+
+/* ************************************************************************** */
+/*                                  BENCHMARK                                 */
+/* ************************************************************************** */
+
+char		*get_strategy_name(t_strategy strategy);
+
+/* ************************************************************************** */
+/*                               ERROR HANDLING                               */
+/* ************************************************************************** */
+
+void		handle_error(void);
+
+/* ************************************************************************** */
+/*                                  DEBUGGING                                 */
+/* ************************************************************************** */
+
 void		print_stacks(t_stack *a, t_stack *b);
-#endif
 
+#endif

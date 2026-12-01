@@ -6,7 +6,7 @@
 /*   By: felix <felix@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/29 17:32:25 by felix             #+#    #+#             */
-/*   Updated: 2026/11/30 12:49:47 by felix            ###   ########.fr       */
+/*   Updated: 2026/12/01 23:51:07 by felix            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,26 +14,41 @@
 
 static void	reverse_rotate(t_stack **src)
 {
-    if (!src || !*src)
+	if (!src || !*src)
 		return ;
-  *src = (*src)->prev;
+	*src = (*src)->prev;
 }
 
-void	rra(t_stack **a)
+void	rra(t_stack **a, t_bench *stats)
 {
 	reverse_rotate(a);
+	if (stats->enabled)
+	{
+		stats->rra++;
+		stats->total_operations++;
+	}
 	ft_putendl_fd("rra", 1);
 }
 
-void	rrb(t_stack **b)
+void	rrb(t_stack **b, t_bench *stats)
 {
 	reverse_rotate(b);
+	if (stats->enabled)
+	{
+		stats->rrb++;
+		stats->total_operations++;
+	}
 	ft_putendl_fd("rrb", 1);
 }
 
-void	rrr(t_stack **a, t_stack **b)
+void	rrr(t_stack **a, t_stack **b, t_bench *stats)
 {
 	reverse_rotate(a);
 	reverse_rotate(b);
+	if (stats->enabled)
+	{
+		stats->rrr++;
+		stats->total_operations++;	
+	}
 	ft_putendl_fd("rrr", 1);
 }
