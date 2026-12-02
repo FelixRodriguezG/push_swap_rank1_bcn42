@@ -6,7 +6,7 @@
 /*   By: felix <felix@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 18:43:16 by felix             #+#    #+#             */
-/*   Updated: 2026/12/01 23:36:06 by felix            ###   ########.fr       */
+/*   Updated: 2026/12/02 10:49:01 by felix            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -68,16 +68,4 @@ double	compute_disorder(const t_stack *stack)
 		i = i->next;
 	}
 	return ((double)mistakes / total_pairs);
-}
-
-char	*get_strategy_name(t_strategy strategy)
-{
-	char	*strategy_name[5];
-
-	strategy_name[0] = "Simple";
-	strategy_name[1] = "Medium";
-	strategy_name[2] = "Complex";
-	strategy_name[3] = "Adaptive";
-	strategy_name[4] = "None";
-	return (strategy_name[strategy]);
 }

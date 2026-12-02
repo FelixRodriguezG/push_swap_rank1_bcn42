@@ -6,7 +6,7 @@
 /*   By: felix <felix@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/17 21:28:57 by imelkonj          #+#    #+#             */
-/*   Updated: 2026/12/01 23:33:22 by felix            ###   ########.fr       */
+/*   Updated: 2026/12/02 12:41:01 by felix            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -50,15 +50,10 @@ static void	handle_selected(t_options *opt, char **argv)
 	else
 	{
 		strategy = get_strategy(argv[opt->start], &found);
-		if (found)
-		{
-			if (opt->strategy_selected)
-				handle_error();
-			opt->strategy = strategy;
-			opt->strategy_selected = 1;
-		}
-		else
+		if (!found || opt->strategy_selected)
 			handle_error();
+		opt->strategy = strategy;
+		opt->strategy_selected = 1;
 	}
 	opt->start++;
 }

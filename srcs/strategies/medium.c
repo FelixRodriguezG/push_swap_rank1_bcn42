@@ -6,54 +6,65 @@
 /*   By: felix <felix@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 15:08:07 by felix             #+#    #+#             */
-/*   Updated: 2026/12/01 23:27:19 by felix            ###   ########.fr       */
+/*   Updated: 2026/12/02 20:02:40 by felix            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "push_swap.h"
 
-static int	get_chunk_size(int size)
+static void	resolve_pending_rb(t_stack **a, t_stack **b,
+			t_stack *target, t_bench *stats)
 {
-	int	chunk_size;
+	int	position;
+	int	size;
 
-	if (size <= 0)
-		return (0);
-	chunk_size = 1;
-	while ((long)chunk_size * chunk_size < size)
-		chunk_size++;
-	return (chunk_size);
+	if (!a || !b || !stats)
+		return ;
+
+	if (!target || !*a)
+	{
+		rb(b, stats);
+		return ;
+	}
+	position = stack_position(*a, target);
+	size = stack_size(*a);
+	if (position > 0 && position <= size / 2)
+		rr(a, b, stats);
+	else
+		rb(b, stats);
 }
 
-static int is_in_chunk(int index, int min , int max)
+static void increment_min_max(int *min, int *max, int chunk_size)
 {
-	return (index >= min && index <= max);
+	*min =  *max + 1;
+	*max +=  chunk_size;
 }
 
 static void	push_chunks(t_stack **a, t_stack **b, t_bench *stats)
 {
-	int		size;
+	t_stack	*target;
 	int		chunk_size;
 	int		min;
 	int		max;
-	int		i;
 
 	chunk_size = get_chunk_size(stack_size(*a));
 	min = 0;
 	max = chunk_size - 1;
 	while (*a)
 	{
-		size = stack_size(*a);
-		i = 0;
-		while (i < size)
+		target = find_closest(*a, min, max);
+		if (target)
 		{
-			if (is_in_chunk((*a)->index, min, max))
-				pb(a, b, stats);
-			else
-				ra(a, stats);
-			i++;
+			move_to_top(a, target, 'a', stats);
+			pb(a, b, stats);
+			if (target->index <= min + (max - min) / 2)
+			{
+				target = find_closest(*a, min, max);
+				resolve_pending_rb(a, b, target, stats);
+			}
 		}
-		min = max + 1;
-		max = max + chunk_size;
+		else
+			increment_min_max(&min, &max, chunk_size);
 	}
 }
 

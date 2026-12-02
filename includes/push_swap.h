@@ -6,7 +6,7 @@
 /*   By: felix <felix@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/17 21:28:33 by imelkonj          #+#    #+#             */
-/*   Updated: 2026/12/01 23:43:53 by felix            ###   ########.fr       */
+/*   Updated: 2026/12/02 15:18:21 by felix            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -164,7 +164,8 @@ void		rrr(t_stack **a, t_stack **b, t_bench *stats);
 /*                                  BENCHMARK                                 */
 /* ************************************************************************** */
 
-char		*get_strategy_name(t_strategy strategy);
+void		print_operations(const t_bench *stats);
+void		print_bench(const t_options *opt);
 
 /* ************************************************************************** */
 /*                               ERROR HANDLING                               */
@@ -177,5 +178,13 @@ void		handle_error(void);
 /* ************************************************************************** */
 
 void		print_stacks(t_stack *a, t_stack *b);
+
+
+/******************************************************************************/
+/*                                    UTILS                                   */
+/* ************************************************************************** */
+int			get_chunk_size(int size);
+int			is_in_chunk(int index, int min, int max);
+t_stack		*find_closest(t_stack *a, int min, int max);
 
 #endif

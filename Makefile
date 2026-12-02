@@ -6,114 +6,204 @@
 #    By: felix <felix@student.42.fr>                +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2026/11/17 21:28:12 by imelkonj          #+#    #+#              #
-#    Updated: 2026/12/02 00:06:45 by felix            ###   ########.fr        #
+#    Updated: 2026/12/02 15:21:49 by felix            ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
 # ==============================================================================
-# 1. NAME OF PROGRAM PUSH_SWAP AND NAME OF CHECKER
+# 1. PROGRAM
 # ==============================================================================
 
-NAME        = push_swap
-#CHECKER 	= checker   <-- DESCOMENTAR SI HAY BONUS
+NAME			= push_swap
+PROJECT			= PUSH_SWAP
+BUILD_DONE		= 0
 
 # ==============================================================================
-# 2. TOOLS, FLAGS AND VARIABLES 
+# 2. COMPILER AND FLAGS
 # ==============================================================================
 
-SHELL      := /bin/bash
-CC          = cc
-RM          = rm -f
-LIBFT_DIR   = libft
-MAKEFLAGS  += --no-print-directory
-INCLUDES    = includes
-SRCS        = srcs
-LIBFT       = $(LIBFT_DIR)/libft.a
-HEADER      = $(INCLUDES)/push_swap.h
+SHELL			:= /bin/bash
+CC				= cc
+RM				= rm -f
+MKDIR			= mkdir -p
 
-# Definimos CFLAGS asegurando que las rutas de inclusión sean correctas
-CFLAGS      = -Wall -Wextra -Werror -I$(INCLUDES) -I$(LIBFT_DIR)
-DEBUG_FLAGS = -g3 -O0
+MAKEFLAGS		+= --no-print-directory
+
+CFLAGS			= -Wall -Wextra -Werror -I$(INCLUDES) -I$(LIBFT_DIR)
+DEBUG_FLAGS		= -g3 -O0
 
 # ==============================================================================
-# 3. ANSI COLORS - OUTPUT FORMAT
+# 3. DIRECTORIES AND LIBRARIES
 # ==============================================================================
 
-DEF_COLOR   = \033[0m
-GRAY        = \033[38;2;128;128;128m
-RED         = \033[38;2;255;85;85m
-GREEN       = \033[38;2;80;250;123m
-YELLOW      = \033[38;2;255;215;0m
-BLUE        = \033[38;2;97;175;239m
-MAGENTA     = \033[38;2;189;147;249m
-CYAN        = \033[38;2;139;233;253m
-WHITE       = \033[38;2;255;255;255m
+SRC_DIR			= srcs
+OBJ_DIR			= objs
+INCLUDES		= includes
+LIBFT_DIR		= libft
+
+LIBFT			= $(LIBFT_DIR)/libft.a
+HEADER			= $(INCLUDES)/push_swap.h
 
 # ==============================================================================
-# 4. ARCHIVOS FUENTE Y OBJETOS
+# 4. COLORS
 # ==============================================================================
-		
-SRCS_MANDATORY =	main.c parse_options.c parse_numbers.c stack_utils.c \
-					swap_movements.c push_movements.c rotate_movements.c \
-					reverse_rotate_movements.c debug.c parse_int.c \
-					stack_create.c stack_remove.c execute_strategy.c \
-					simple.c medium.c push_swap_utils.c complex.c adaptive.c
-SRCS_BONUS     =	checker.c
 
-#  SRC_FILES = $(SRCS_BONUS) $(SRCS_MANDATORY)  <-- DESCOMPENTAR SI HAY BONUS
-SRC_FILES = $(SRCS_MANDATORY)
+DEF_COLOR		= \033[0m
+GRAY			= \033[38;2;128;128;128m
+RED				= \033[38;2;255;85;85m
+GREEN			= \033[38;2;80;250;123m
+YELLOW			= \033[38;2;255;215;0m
+BLUE			= \033[38;2;97;175;239m
+MAGENTA			= \033[38;2;189;147;249m
+CYAN			= \033[38;2;139;233;253m
+WHITE			= \033[38;2;255;255;255m
 
-OBJS = $(SRC_FILES:.c=.o)
+# ==============================================================================
+# 5. SOURCE FILES
+# ==============================================================================
 
-# ============================================================================== 
-# 5. REGLAS PRINCIPALES
+# Entry point
+
+MAIN			= $(SRC_DIR)/main.c
+
+# Parsing
+
+PARSING			= $(addprefix $(SRC_DIR)/parsing/, \
+				  parse_options.c \
+				  parse_numbers.c \
+				  parse_int.c)
+
+# Stack management
+
+STACK			= $(addprefix $(SRC_DIR)/stack/, \
+				  stack_create.c \
+				  stack_remove.c)
+
+# Operations
+
+MOVEMENTS		= $(addprefix $(SRC_DIR)/operations/, \
+				  swap_movements.c \
+				  push_movements.c \
+				  rotate_movements.c \
+				  reverse_rotate_movements.c)
+
+# Sorting strategies
+
+STRATEGIES		= $(addprefix $(SRC_DIR)/strategies/, \
+				  execute_strategy.c \
+				  simple.c \
+				  medium.c \
+				  complex.c \
+				  adaptive.c)
+
+# Utilities
+
+UTILS			= $(addprefix $(SRC_DIR)/utils/, \
+				  push_swap_utils.c \
+				  medium_utils.c \
+				  bench_utils.c \
+				  stack_utils.c)
+
+# Benchmark
+
+BENCHMARK		= $(SRC_DIR)/bench/bench.c
+
+# Debugging
+
+DEBUG			= $(SRC_DIR)/debug/debug.c
+
+# Mandatory sources
+
+SRCS_MANDATORY	= $(MAIN) \
+				  $(PARSING) \
+				  $(STACK) \
+				  $(MOVEMENTS) \
+				  $(STRATEGIES) \
+				  $(UTILS) \
+				  $(BENCHMARK) \
+				  $(DEBUG)
+
+# Objects
+
+OBJS			= $(SRCS_MANDATORY:$(SRC_DIR)/%.c=$(OBJ_DIR)/%.o)
+
+# ==============================================================================
+# 6. PROGRESS BAR
+# ==============================================================================
+
+TOTAL			= $(words $(OBJS))
+BAR_WIDTH		= 30
+
+# ==============================================================================
+# 7. BUILD RULES
 # ==============================================================================
 
 all: $(NAME)
+	@if [ "$(BUILD_DONE)" = "0" ]; then \
+		printf "$(CYAN)● $(PROJECT)$(DEF_COLOR) - Already up to date\n"; \
+	fi
 
 $(NAME): $(LIBFT) $(OBJS)
 	@$(CC) $(CFLAGS) $(OBJS) $(LIBFT) -o $(NAME)
-	@printf "    $(GREEN)─────────────────────────────────────────$(DEF_COLOR)\n"
-	@printf "    $(GREEN) ✔ Binario $(CYAN)%-10s$(GREEN) creado con éxito!$(DEF_COLOR)\n" "$(NAME)"
-	@printf "    $(GREEN)─────────────────────────────────────────$(DEF_COLOR)\n"
-    
-$(LIBFT):
-	@make -C $(LIBFT_DIR)
-	@printf "    $(GREEN)─────────────────────────────────────────$(DEF_COLOR)\n"
-	@printf "    $(GREEN) ✔ Librería $(CYAN)%-10s$(GREEN) creada con éxito!$(DEF_COLOR)\n" "$(LIBFT)"
-	@printf "    $(GREEN)─────────────────────────────────────────$(DEF_COLOR)\n"
+	@printf "\n$(GREEN)✔ $(PROJECT)$(DEF_COLOR) - Build successful\n"
+	$(eval BUILD_DONE = 1)
 
-%.o: %.c $(HEADER)
-	@printf "$(CYAN)⚙  %-16s$(DEF_COLOR) %-20s $(CYAN)->$(DEF_COLOR) $(GREEN)%s$(DEF_COLOR)\n" "[ COMPILANDO ]" "$<" "$@"
-	@$(CC) $(CFLAGS) -c $< -o $@	
+$(LIBFT):
+	@$(MAKE) -C $(LIBFT_DIR)
+
 # ==============================================================================
-# 6. REGLAS DE LIMPIEZA ALINEADAS EN COLUMNAS
+# 8. COMPILATION
+# ==============================================================================
+
+$(OBJ_DIR)/%.o: $(SRC_DIR)/%.c $(HEADER)
+	@$(MKDIR) $(dir $@)
+	@$(CC) $(CFLAGS) -c $< -o $@
+	@count=0; \
+	for obj in $(OBJS); do \
+		if [ -f "$$obj" ]; then \
+			count=$$((count + 1)); \
+		fi; \
+	done; \
+	filled=$$((count * $(BAR_WIDTH) / $(TOTAL))); \
+	empty=$$(($(BAR_WIDTH) - filled)); \
+	printf "\r\033[K$(CYAN)%-12s $(GREEN)[" "$(PROJECT)"; \
+	printf "%*s" $$filled "" | tr ' ' '#'; \
+	printf "$(GRAY)"; \
+	printf "%*s" $$empty "" | tr ' ' '-'; \
+	printf "$(GREEN)] %d/%d$(DEF_COLOR)" $$count $(TOTAL)
+
+# ==============================================================================
+# 9. CLEANING RULES
 # ==============================================================================
 
 clean:
-	@$(RM) $(OBJS)
-	@make clean -C $(LIBFT_DIR)
-	@printf "$(RED)    %-20s$(DEF_COLOR) - Objetos temporales (.o) eliminados.\n" "[ LIMPIANDO ]"
+	@$(RM) -r $(OBJ_DIR)
+	@$(MAKE) clean -C $(LIBFT_DIR)
+	@printf "$(RED)✕ $(PROJECT)$(DEF_COLOR) - Objects removed\n"
 
-fclean: clean 
+fclean:
+	@$(RM) -r $(OBJ_DIR)
 	@$(RM) $(NAME)
-	@make fclean -C $(LIBFT_DIR)
-	@printf "$(RED)    %-20s$(DEF_COLOR) - Librería $(CYAN)%s$(DEF_COLOR) eliminada.\n" "[ LIMPIANDO TODO ]" "$(NAME)"
+	@$(MAKE) fclean -C $(LIBFT_DIR)
+	@printf "$(RED)✕ $(PROJECT)$(DEF_COLOR) - Objects & binary removed\n"
 
 re: fclean
-	@printf "$(YELLOW)    %-20s$(DEF_COLOR) - Recompilando todo el proyecto...\n\n" "[ RECOMPILANDO ]"
-	@make all
+	@$(MAKE) all
 
 # ==============================================================================
-# 7. DEBUG MODE
+# 10. DEBUGGING RULES
 # ==============================================================================
-gdb: debug
-	@gdb --args ./$(NAME) $(ARGS)
 
 debug:
 	@$(MAKE) fclean
 	@printf "$(YELLOW)[ DEBUG MODE ]$(DEF_COLOR)\n"
 	@$(MAKE) all CFLAGS="$(CFLAGS) $(DEBUG_FLAGS)"
 
-	
-.PHONY: all clean fclean re debug
+gdb: debug
+	@gdb --args ./$(NAME) $(ARGS)
+
+# ==============================================================================
+# 11. PHONY TARGETS
+# ==============================================================================
+
+.PHONY: all clean fclean re debug gdb
