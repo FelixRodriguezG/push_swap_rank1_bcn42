@@ -6,7 +6,7 @@
 #    By: felix <felix@student.42.fr>                +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2026/11/17 21:28:12 by imelkonj          #+#    #+#              #
-#    Updated: 2026/12/02 15:21:49 by felix            ###   ########.fr        #
+#    Updated: 2026/12/03 21:56:41 by felix            ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -101,6 +101,7 @@ STRATEGIES		= $(addprefix $(SRC_DIR)/strategies/, \
 UTILS			= $(addprefix $(SRC_DIR)/utils/, \
 				  push_swap_utils.c \
 				  medium_utils.c \
+				  complex_utils.c \
 				  bench_utils.c \
 				  stack_utils.c)
 

@@ -6,7 +6,7 @@
 /*   By: felix <felix@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/17 21:28:33 by imelkonj          #+#    #+#             */
-/*   Updated: 2026/12/02 15:18:21 by felix            ###   ########.fr       */
+/*   Updated: 2026/12/03 22:41:23 by felix            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -88,6 +88,13 @@ typedef struct s_stack
 	struct s_stack	*prev;
 	struct s_stack	*next;
 }	t_stack;
+
+typedef struct s_msd
+{
+	t_stack **a;
+	t_stack **b;
+	t_bench *stats;
+}	t_msd;
 
 /* ************************************************************************** */
 /*                                   PARSING                                  */
@@ -183,6 +190,10 @@ void		print_stacks(t_stack *a, t_stack *b);
 /******************************************************************************/
 /*                                    UTILS                                   */
 /* ************************************************************************** */
+
+void		partition_a(t_msd *ctx, int size, int bit, int pending_pushes);
+void		partition_b(t_msd *ctx, int size, int bit, int pending_pushes);
+void		msd_small_b(t_msd *ctx, int size);
 int			get_chunk_size(int size);
 int			is_in_chunk(int index, int min, int max);
 t_stack		*find_closest(t_stack *a, int min, int max);
