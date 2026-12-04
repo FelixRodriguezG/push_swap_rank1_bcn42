@@ -30,8 +30,7 @@ void	pa(t_stack **a, t_stack **b, t_bench *stats)
 		stats->pa++;
 		stats->total_operations++;
 	}
-	else
-		ft_putendl_fd("pa", 1);
+	ft_putendl_fd("pa", 1);
 }
 
 void	pb(t_stack **a, t_stack **b, t_bench *stats)
@@ -42,6 +41,5 @@ void	pb(t_stack **a, t_stack **b, t_bench *stats)
 		stats->pb++;
 		stats->total_operations++;
 	}
-	else
-		ft_putendl_fd("pb", 1);
+	ft_putendl_fd("pb", 1);
 }

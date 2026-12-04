@@ -27,8 +27,7 @@ void	rra(t_stack **a, t_bench *stats)
 		stats->rra++;
 		stats->total_operations++;
 	}
-	else
-		ft_putendl_fd("rra", 1);
+	ft_putendl_fd("rra", 1);
 }
 
 void	rrb(t_stack **b, t_bench *stats)
@@ -39,8 +38,7 @@ void	rrb(t_stack **b, t_bench *stats)
 		stats->rrb++;
 		stats->total_operations++;
 	}
-	else
-		ft_putendl_fd("rrb", 1);
+	ft_putendl_fd("rrb", 1);
 }
 
 void	rrr(t_stack **a, t_stack **b, t_bench *stats)
@@ -52,6 +50,5 @@ void	rrr(t_stack **a, t_stack **b, t_bench *stats)
 		stats->rrr++;
 		stats->total_operations++;
 	}
-	else
-		ft_putendl_fd("rrr", 1);
+	ft_putendl_fd("rrr", 1);
 }
