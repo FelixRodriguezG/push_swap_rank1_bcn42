@@ -6,7 +6,7 @@
 /*   By: felix <felix@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 15:08:07 by felix             #+#    #+#             */
-/*   Updated: 2026/12/03 10:21:29 by felix            ###   ########.fr       */
+/*   Updated: 2026/12/04 16:13:03 by felixrod         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -20,7 +20,6 @@ static void	resolve_pending_rb(t_stack **a, t_stack **b,
 
 	if (!a || !b || !stats)
 		return ;
-
 	if (!target || !*a)
 	{
 		rb(b, stats);
@@ -34,10 +33,10 @@ static void	resolve_pending_rb(t_stack **a, t_stack **b,
 		rb(b, stats);
 }
 
-static void increment_min_max(int *min, int *max, int chunk_size)
+static void	increment_min_max(int *min, int *max, int chunk_size)
 {
-	*min =  *max + 1;
-	*max +=  chunk_size;
+	*min = *max + 1;
+	*max += chunk_size;
 }
 
 static void	push_chunks(t_stack **a, t_stack **b, t_bench *stats)
@@ -74,7 +73,7 @@ static t_stack	*stack_max(t_stack *stack)
 	t_stack	*target;
 
 	if (!stack)
-	return (NULL);
+		return (NULL);
 	head = stack;
 	target = stack;
 	stack = stack->next;
@@ -90,7 +89,7 @@ static t_stack	*stack_max(t_stack *stack)
 void	medium(t_stack **a, t_stack **b, t_bench *stats)
 {
 	t_stack	*target;
-	
+
 	if (!a || !*a || !b || *b)
 		return ;
 	assign_index(*a);

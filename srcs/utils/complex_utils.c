@@ -6,7 +6,7 @@
 /*   By: felix <felix@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/03 21:50:55 by felix             #+#    #+#             */
-/*   Updated: 2026/12/03 22:42:13 by felix            ###   ########.fr       */
+/*   Updated: 2026/12/04 16:15:07 by felixrod         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,7 +17,7 @@ void	partition_a(t_msd *ctx, int size, int bit, int pending_pushes)
 	int	index;
 	int	need_restore;
 	int	rotations;
-	
+
 	rotations = 0;
 	need_restore = (size != stack_size(*ctx->a));
 	while (pending_pushes > 0)
@@ -46,7 +46,7 @@ void	partition_b(t_msd *ctx, int size, int bit, int pending_pushes)
 	int	index;
 	int	need_restore;
 	int	rotations;
-	
+
 	rotations = 0;
 	need_restore = (size != stack_size(*ctx->b));
 	while (pending_pushes > 0)

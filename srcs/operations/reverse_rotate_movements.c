@@ -6,7 +6,7 @@
 /*   By: felix <felix@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/29 17:32:25 by felix             #+#    #+#             */
-/*   Updated: 2026/12/01 23:51:07 by felix            ###   ########.fr       */
+/*   Updated: 2026/12/04 15:58:50 by felixrod         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -27,7 +27,8 @@ void	rra(t_stack **a, t_bench *stats)
 		stats->rra++;
 		stats->total_operations++;
 	}
-	ft_putendl_fd("rra", 1);
+	else
+		ft_putendl_fd("rra", 1);
 }
 
 void	rrb(t_stack **b, t_bench *stats)
@@ -38,7 +39,8 @@ void	rrb(t_stack **b, t_bench *stats)
 		stats->rrb++;
 		stats->total_operations++;
 	}
-	ft_putendl_fd("rrb", 1);
+	else
+		ft_putendl_fd("rrb", 1);
 }
 
 void	rrr(t_stack **a, t_stack **b, t_bench *stats)
@@ -48,7 +50,8 @@ void	rrr(t_stack **a, t_stack **b, t_bench *stats)
 	if (stats->enabled)
 	{
 		stats->rrr++;
-		stats->total_operations++;	
+		stats->total_operations++;
 	}
-	ft_putendl_fd("rrr", 1);
+	else
+		ft_putendl_fd("rrr", 1);
 }

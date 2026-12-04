@@ -6,13 +6,13 @@
 /*   By: felix <felix@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/27 18:50:27 by felix             #+#    #+#             */
-/*   Updated: 2026/12/01 23:17:36 by felix            ###   ########.fr       */
+/*   Updated: 2026/12/04 16:19:59 by felixrod         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "push_swap.h"
 
-int  stack_position(const t_stack *stack, const t_stack *target)
+int	stack_position(const t_stack *stack, const t_stack *target)
 {
 	const t_stack	*head;
 	int				position;
@@ -33,7 +33,7 @@ int  stack_position(const t_stack *stack, const t_stack *target)
 		position++;
 	}
 	return (-1);
-} 
+}
 
 int	stack_contains(const t_stack *stack, int value)
 {
@@ -56,8 +56,8 @@ int	stack_contains(const t_stack *stack, int value)
 
 int	stack_size(const t_stack *stack)
 {
-	int 			len;
-	const t_stack	*head;
+	int					len;
+	const t_stack		*head;
 
 	if (!stack)
 		return (0);
@@ -90,12 +90,12 @@ static void	rotate_to_target(t_stack **stack, t_stack *target,
 	}
 }
 
-void move_to_top(t_stack **stack, t_stack *target, 
+void	move_to_top(t_stack **stack, t_stack *target,
 					char stack_id, t_bench *stats)
 {
 	t_operation	operation;
-	int 		position;
-	
+	int			position;
+
 	if (!stack || !*stack || !target
 		|| (stack_id != 'a' && stack_id != 'b'))
 		return ;

@@ -6,16 +6,16 @@
 /*   By: felix <felix@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/29 15:52:46 by felix             #+#    #+#             */
-/*   Updated: 2026/12/01 23:49:54 by felix            ###   ########.fr       */
+/*   Updated: 2026/12/04 16:05:48 by felixrod         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "push_swap.h"
 
-static void swap(t_stack **src)
+static void	swap(t_stack **src)
 {
-	t_stack *first;
-	t_stack *second;
+	t_stack	*first;
+	t_stack	*second;
 
 	if (!src || !*src || (*src)->next == *src)
 		return ;
@@ -33,8 +33,10 @@ void	sa(t_stack **a, t_bench *stats)
 		stats->sa++;
 		stats->total_operations++;
 	}
-	ft_putendl_fd("sa", 1);
+	else
+		ft_putendl_fd("sa", 1);
 }
+
 void	sb(t_stack **b, t_bench *stats)
 {
 	swap(b);
@@ -43,9 +45,11 @@ void	sb(t_stack **b, t_bench *stats)
 		stats->sb++;
 		stats->total_operations++;
 	}
-	ft_putendl_fd("sb", 1);
+	else
+		ft_putendl_fd("sb", 1);
 }
-void 	ss(t_stack **a, t_stack **b, t_bench *stats)
+
+void	ss(t_stack **a, t_stack **b, t_bench *stats)
 {
 	swap(a);
 	swap(b);
@@ -54,5 +58,6 @@ void 	ss(t_stack **a, t_stack **b, t_bench *stats)
 		stats->ss++;
 		stats->total_operations++;
 	}
-	ft_putendl_fd("ss", 1);
+	else
+		ft_putendl_fd("ss", 1);
 }

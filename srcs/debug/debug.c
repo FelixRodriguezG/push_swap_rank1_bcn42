@@ -6,7 +6,7 @@
 /*   By: felix <felix@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/29 19:06:34 by felix             #+#    #+#             */
-/*   Updated: 2026/12/01 23:12:42 by felix            ###   ########.fr       */
+/*   Updated: 2026/12/04 15:56:17 by felixrod         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,11 +14,11 @@
 
 static void	print_stack(t_stack *stack)
 {
-	t_stack *head;
-	char *num;
+	t_stack	*head;
+	char	*num;
 
 	if (!stack)
-		return;
+		return ;
 	head = stack;
 	num = ft_itoa(head->value);
 	if (!num)
@@ -36,6 +36,7 @@ static void	print_stack(t_stack *stack)
 		stack = stack->next;
 	}
 }
+
 void	print_stacks(t_stack *a, t_stack *b)
 {
 	ft_putendl_fd("-----", 1);

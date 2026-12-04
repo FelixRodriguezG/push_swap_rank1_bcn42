@@ -6,14 +6,14 @@
 /*   By: felix <felix@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/29 22:26:05 by felix             #+#    #+#             */
-/*   Updated: 2026/12/01 22:18:57 by felix            ###   ########.fr       */
+/*   Updated: 2026/12/04 16:10:27 by felixrod         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "push_swap.h"
 
 void	execute_strategy(t_stack **a, t_stack **b, t_options *opt)
-{	
+{
 	t_bench	*stats;
 
 	stats = &opt->bench;

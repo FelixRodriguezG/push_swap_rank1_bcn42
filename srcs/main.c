@@ -6,17 +6,17 @@
 /*   By: felix <felix@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/18 20:42:14 by imelkonj          #+#    #+#             */
-/*   Updated: 2026/12/02 14:03:27 by felix            ###   ########.fr       */
+/*   Updated: 2026/12/04 15:46:49 by felixrod         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "push_swap.h"
 
-int main(int argc, char **argv)
+int	main(int argc, char **argv)
 {
 	t_options	opt;
-	t_stack 	*a;
-	t_stack 	*b;
+	t_stack		*a;
+	t_stack		*b;
 
 	if (argc < 2)
 		return (0);
@@ -26,6 +26,7 @@ int main(int argc, char **argv)
 	execute_strategy(&a, &b, &opt);
 	stack_clear(&a);
 	stack_clear(&b);
-	print_bench(&opt);
+	if (opt.bench.enabled)
+		print_bench(&opt);
 	return (0);
 }

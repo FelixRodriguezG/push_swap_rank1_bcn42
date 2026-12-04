@@ -6,7 +6,7 @@
 /*   By: felix <felix@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/02 14:33:00 by felix             #+#    #+#             */
-/*   Updated: 2026/12/02 18:59:35 by felix            ###   ########.fr       */
+/*   Updated: 2026/12/04 16:17:32 by felixrod         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -24,7 +24,7 @@ int	get_chunk_size(int size)
 	return (chunk_size * 3);
 }
 
-int is_in_chunk(int index, int min , int max)
+int	is_in_chunk(int index, int min, int max)
 {
 	return (index >= min && index <= max);
 }

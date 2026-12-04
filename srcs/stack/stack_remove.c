@@ -6,7 +6,7 @@
 /*   By: felix <felix@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/29 19:16:28 by felix             #+#    #+#             */
-/*   Updated: 2026/11/29 19:17:29 by felix            ###   ########.fr       */
+/*   Updated: 2026/12/04 16:09:27 by felixrod         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,10 +14,10 @@
 
 t_stack	*stack_remove_front(t_stack **stack)
 {
-	t_stack *isolate_node;
+	t_stack	*isolate_node;
 	t_stack	*tail;
 	t_stack	*new_head;
-	
+
 	if (!stack || !*stack)
 		return (NULL);
 	isolate_node = *stack;

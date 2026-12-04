@@ -6,7 +6,7 @@
 /*   By: felix <felix@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/02 11:53:46 by felix             #+#    #+#             */
-/*   Updated: 2026/12/02 14:05:27 by felix            ###   ########.fr       */
+/*   Updated: 2026/12/04 16:14:10 by felixrod         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -35,4 +35,3 @@ void	print_operations(const t_bench *stats)
 	print_operation(" rrb: ", stats->rrb, 0);
 	print_operation(" rrr: ", stats->rrr, 1);
 }
-

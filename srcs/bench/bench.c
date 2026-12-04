@@ -6,7 +6,7 @@
 /*   By: felix <felix@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/02 00:19:16 by felix             #+#    #+#             */
-/*   Updated: 2026/12/03 10:35:19 by felix            ###   ########.fr       */
+/*   Updated: 2026/12/04 15:52:42 by felixrod         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -75,7 +75,7 @@ static void	print_strategy(t_strategy requested, t_strategy executed)
 void	print_bench(const t_options *opt)
 {
 	const t_bench	*stats;
-	
+
 	if (!opt)
 		return ;
 	stats = &opt->bench;

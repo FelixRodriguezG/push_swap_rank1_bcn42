@@ -6,7 +6,7 @@
 /*   By: felix <felix@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/29 19:14:56 by felix             #+#    #+#             */
-/*   Updated: 2026/12/01 23:07:49 by felix            ###   ########.fr       */
+/*   Updated: 2026/12/04 16:08:40 by felixrod         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -30,7 +30,7 @@ void	stack_add_front(t_stack **stack, t_stack *new_head)
 {
 	t_stack	*old_head;
 	t_stack	*tail;
-	
+
 	if (!stack || !new_head)
 		return ;
 	if (!*stack)
