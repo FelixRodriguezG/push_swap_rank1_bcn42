@@ -6,7 +6,7 @@
 #    By: felix <felix@student.42.fr>                +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2026/11/17 21:28:12 by imelkonj          #+#    #+#              #
-#    Updated: 2026/12/05 22:32:45 by imelkonj         ###   ########.fr        #
+#    Updated: 2026/12/06 20:18:44 by felix            ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -97,7 +97,8 @@ STRATEGIES		= $(addprefix $(SRC_DIR)/strategies/, \
 				  simple.c \
 				  medium.c \
 				  complex.c \
-				  adaptive.c)
+				  adaptive.c \
+				  small_sort.c)
 
 # Utilities
 
@@ -106,7 +107,8 @@ UTILS			= $(addprefix $(SRC_DIR)/utils/, \
 				  medium_utils.c \
 				  complex_utils.c \
 				  bench_utils.c \
-				  stack_utils.c)
+				  stack_utils.c \
+				  stack_order.c)
 
 # Benchmark
 

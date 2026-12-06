@@ -6,7 +6,7 @@
 /*   By: felix <felix@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 11:40:01 by felix             #+#    #+#             */
-/*   Updated: 2026/12/03 22:13:45 by felix            ###   ########.fr       */
+/*   Updated: 2026/12/06 20:33:19 by felix            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -91,6 +91,11 @@ void	complex(t_stack **a, t_stack **b, t_bench *stats)
 	if (!a || !*a || !b || *b)
 		return ;
 	size = stack_size(*a);
+	if (size <= 5)
+	{
+		small_sort(a, b, stats);
+		return ;
+	}
 	if (size < 2)
 		return ;
 	assign_index(*a);

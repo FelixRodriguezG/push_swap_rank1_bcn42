@@ -48,6 +48,14 @@ typedef enum e_operation
 /*                                 STRUCTURES                                 */
 /* ************************************************************************** */
 
+typedef struct s_stack
+{
+	int				value;
+	int				index;
+	struct s_stack	*prev;
+	struct s_stack	*next;
+}	t_stack;
+
 typedef struct s_strategy_map
 {
 	char		*flag;
@@ -81,14 +89,6 @@ typedef struct s_options
 	t_bench		bench;
 }	t_options;
 
-typedef struct s_stack
-{
-	int				value;
-	int				index;
-	struct s_stack	*prev;
-	struct s_stack	*next;
-}	t_stack;
-
 typedef struct s_msd
 {
 	t_stack	**a;
@@ -109,9 +109,9 @@ int			parse_int(const char **str, int *value);
 /* ************************************************************************** */
 
 t_stack		*stack_new(int value);
-t_stack		*stack_remove_front(t_stack **stack);
 void		stack_add_front(t_stack **stack, t_stack *node);
 void		stack_add_back(t_stack **stack, t_stack *node);
+t_stack		*stack_remove_front(t_stack **stack);
 void		stack_clear(t_stack **stack);
 
 /* ************************************************************************** */
@@ -121,20 +121,18 @@ void		stack_clear(t_stack **stack);
 int			stack_size(const t_stack *stack);
 int			stack_contains(const t_stack *stack, int value);
 int			stack_position(const t_stack *stack, const t_stack *target);
-void		assign_index(t_stack *a);
 void		move_to_top(t_stack **stack, t_stack *target,
 				char stack_id, t_bench *stats);
+
+/* ************************************************************************** */
+/*                                STACK ORDER                                 */
+/* ************************************************************************** */
+
+int			is_sorted(const t_stack *stack);
+t_stack		*stack_min(t_stack *stack);
+t_stack		*stack_max(t_stack *stack);
+void		assign_index(t_stack *a);
 double		compute_disorder(const t_stack *stack);
-
-/* ************************************************************************** */
-/*                                 STRATEGIES                                 */
-/* ************************************************************************** */
-
-void		execute_strategy(t_stack **a, t_stack **b, t_options *opt);
-void		simple(t_stack **a, t_stack **b, t_bench *stats);
-void		medium(t_stack **a, t_stack **b, t_bench *stats);
-void		complex(t_stack **a, t_stack **b, t_bench *stats);
-t_strategy	adaptive(t_stack **a, t_stack **b, t_bench *stats);
 
 /* ************************************************************************** */
 /*                              SWAP OPERATIONS                               */
@@ -168,11 +166,38 @@ void		rrb(t_stack **b, t_bench *stats);
 void		rrr(t_stack **a, t_stack **b, t_bench *stats);
 
 /* ************************************************************************** */
+/*                                 STRATEGIES                                 */
+/* ************************************************************************** */
+
+void		execute_strategy(t_stack **a, t_stack **b, t_options *opt);
+void		simple(t_stack **a, t_stack **b, t_bench *stats);
+void		medium(t_stack **a, t_stack **b, t_bench *stats);
+void		complex(t_stack **a, t_stack **b, t_bench *stats);
+t_strategy	adaptive(t_stack **a, t_stack **b, t_bench *stats);
+void		small_sort(t_stack **a, t_stack **b, t_bench *stats);
+
+/* ************************************************************************** */
+/*                                MEDIUM UTILS                                */
+/* ************************************************************************** */
+
+int			get_chunk_size(int size);
+int			is_in_chunk(int index, int min, int max);
+t_stack		*find_closest(t_stack *a, int min, int max);
+
+/* ************************************************************************** */
+/*                               COMPLEX UTILS                                */
+/* ************************************************************************** */
+
+void		partition_a(t_msd *ctx, int size, int bit, int pending_pushes);
+void		partition_b(t_msd *ctx, int size, int bit, int pending_pushes);
+void		msd_small_b(t_msd *ctx, int size);
+
+/* ************************************************************************** */
 /*                                  BENCHMARK                                 */
 /* ************************************************************************** */
 
-void		print_operations(const t_bench *stats);
 void		print_bench(const t_options *opt);
+void		print_operations(const t_bench *stats);
 
 /* ************************************************************************** */
 /*                               ERROR HANDLING                               */
@@ -183,16 +208,7 @@ void		handle_error(void);
 /* ************************************************************************** */
 /*                                  DEBUGGING                                 */
 /* ************************************************************************** */
-void		print_stacks(t_stack *a, t_stack *b);
-/* ************************************************************************** */
-/*                                    UTILS                                   */
-/* ************************************************************************** */
 
-void		partition_a(t_msd *ctx, int size, int bit, int pending_pushes);
-void		partition_b(t_msd *ctx, int size, int bit, int pending_pushes);
-void		msd_small_b(t_msd *ctx, int size);
-int			get_chunk_size(int size);
-int			is_in_chunk(int index, int min, int max);
-t_stack		*find_closest(t_stack *a, int min, int max);
+void		print_stacks(t_stack *a, t_stack *b);
 
 #endif

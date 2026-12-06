@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   checker.c                                          :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: imelkonj <imelkonj@student.42barcelon      +#+  +:+       +#+        */
+/*   By: felix <felix@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/05 20:59:11 by imelkonj          #+#    #+#             */
-/*   Updated: 2026/12/06 02:07:10 by imelkonj         ###   ########.fr       */
+/*   Updated: 2026/12/06 19:03:28 by felix            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -52,7 +52,7 @@ static void	execute_line(t_stack **a, t_stack **b, char *line)
 
 static void	validation_stacks(t_stack *a, t_stack *b)
 {
-	if (compute_disorder(a) == 0.0 && !b)
+	if (is_sorted(a) && !b)
 		ft_putendl_fd("OK", 1);
 	else
 		ft_putendl_fd("KO", 1);

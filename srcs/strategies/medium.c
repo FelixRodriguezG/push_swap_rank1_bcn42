@@ -6,7 +6,7 @@
 /*   By: felix <felix@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 15:08:07 by felix             #+#    #+#             */
-/*   Updated: 2026/12/04 16:13:03 by felixrod         ###   ########.fr       */
+/*   Updated: 2026/12/06 20:30:54 by felix            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -67,31 +67,17 @@ static void	push_chunks(t_stack **a, t_stack **b, t_bench *stats)
 	}
 }
 
-static t_stack	*stack_max(t_stack *stack)
-{
-	t_stack	*head;
-	t_stack	*target;
-
-	if (!stack)
-		return (NULL);
-	head = stack;
-	target = stack;
-	stack = stack->next;
-	while (stack != head)
-	{
-		if (target->value < stack->value)
-			target = stack;
-		stack = stack->next;
-	}
-	return (target);
-}
-
 void	medium(t_stack **a, t_stack **b, t_bench *stats)
 {
 	t_stack	*target;
 
 	if (!a || !*a || !b || *b)
 		return ;
+	if (stack_size(*a) <= 5)
+	{
+		small_sort(a, b, stats);
+		return ;
+	}
 	assign_index(*a);
 	push_chunks(a, b, stats);
 	while (*b)

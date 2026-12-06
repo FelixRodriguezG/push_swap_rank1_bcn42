@@ -6,37 +6,25 @@
 /*   By: felix <felix@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/29 19:50:09 by felix             #+#    #+#             */
-/*   Updated: 2026/12/04 16:13:32 by felixrod         ###   ########.fr       */
+/*   Updated: 2026/12/06 20:27:31 by felix            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "push_swap.h"
 
-static t_stack	*stack_min(t_stack *stack)
-{
-	t_stack	*head;
-	t_stack	*target;
-
-	if (!stack)
-		return (NULL);
-	head = stack;
-	target = stack;
-	stack = stack->next;
-	while (stack != head)
-	{
-		if (target->value > stack->value)
-			target = stack;
-		stack = stack->next;
-	}
-	return (target);
-}
-
 void	simple(t_stack **a, t_stack **b, t_bench *stats)
 {
 	t_stack	*target;
+	int		stack_len;
 
 	if (!a || !*a || !b || *b)
 		return ;
+	stack_len = stack_size(*a);
+	if (stack_len <= 5)
+	{
+		small_sort(a, b, stats);
+		return ;
+	}
 	while (*a)
 	{
 		target = stack_min(*a);
