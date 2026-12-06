@@ -29,6 +29,8 @@
                              (reference/testing) */
 # include <unistd.h>   /* -> POSIX system calls (write, read, etc.) */
 
+# include "get_next_line.h"
+
 /*
 ** =============================================================================
 ** 1. CHARACTER CHECKS AND MANIPULATION (<ctype.h>)

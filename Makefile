@@ -6,7 +6,7 @@
 #    By: felix <felix@student.42.fr>                +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2026/11/17 21:28:12 by imelkonj          #+#    #+#              #
-#    Updated: 2026/12/03 21:56:41 by felix            ###   ########.fr        #
+#    Updated: 2026/12/05 22:32:45 by imelkonj         ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -15,6 +15,7 @@
 # ==============================================================================
 
 NAME			= push_swap
+BONUS_NAME		= checker
 PROJECT			= PUSH_SWAP
 BUILD_DONE		= 0
 
@@ -37,6 +38,7 @@ DEBUG_FLAGS		= -g3 -O0
 # ==============================================================================
 
 SRC_DIR			= srcs
+CHECKER_DIR		= checker
 OBJ_DIR			= objs
 INCLUDES		= includes
 LIBFT_DIR		= libft
@@ -62,9 +64,10 @@ WHITE			= \033[38;2;255;255;255m
 # 5. SOURCE FILES
 # ==============================================================================
 
-# Entry point
+# Entry points
 
 MAIN			= $(SRC_DIR)/main.c
+CHECKER_MAIN 		= $(SRC_DIR)/$(CHECKER_DIR)/checker.c
 
 # Parsing
 
@@ -128,6 +131,8 @@ SRCS_MANDATORY	= $(MAIN) \
 
 OBJS			= $(SRCS_MANDATORY:$(SRC_DIR)/%.c=$(OBJ_DIR)/%.o)
 
+CHECKER_OBJ 		= $(OBJ_DIR)/checker/checker.o
+
 # ==============================================================================
 # 6. PROGRESS BAR
 # ==============================================================================
@@ -151,6 +156,15 @@ $(NAME): $(LIBFT) $(OBJS)
 
 $(LIBFT):
 	@$(MAKE) -C $(LIBFT_DIR)
+
+bonus: $(BONUS_NAME)
+
+$(BONUS_NAME): $(LIBFT) $(OBJS) $(CHECKER_OBJ)
+	@$(CC) $(CFLAGS) $(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(CHECKER_OBJ) $(LIBFT) -o $(BONUS_NAME)
+
+$(CHECKER_OBJ): $(CHECKER_MAIN) $(HEADER)
+	@$(MKDIR) $(dir $@)
+	@$(CC) $(CFLAGS) -c $< -o $@
 
 # ==============================================================================
 # 8. COMPILATION
@@ -185,6 +199,7 @@ clean:
 fclean:
 	@$(RM) -r $(OBJ_DIR)
 	@$(RM) $(NAME)
+	@$(RM) $(NAME) $(BONUS_NAME)
 	@$(MAKE) fclean -C $(LIBFT_DIR)
 	@printf "$(RED)✕ $(PROJECT)$(DEF_COLOR) - Objects & binary removed\n"
 
@@ -207,4 +222,4 @@ gdb: debug
 # 11. PHONY TARGETS
 # ==============================================================================
 
-.PHONY: all clean fclean re debug gdb
+.PHONY: all clean fclean re debug gdb bonus

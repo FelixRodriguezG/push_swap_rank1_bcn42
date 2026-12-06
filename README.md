@@ -1,62 +1,30 @@
-*This project has been created as part of the 42 curriculum by felixrod, imelkonj.*
+*This project was created as part of the 42 curriculum by felixrod and imelkonj.*
 
 # Push_swap
 
 **Adaptive stack sorting in C | 42 Barcelona — Rank 01**
 
-[![Language](https://img.shields.io/badge/language-C-00599C)](https://en.cppreference.com/w/c)
-[![Build](https://img.shields.io/badge/build-Make-555555)](https://www.gnu.org/software/make/)
-[![42](https://img.shields.io/badge/42-Push__swap-000000)](https://www.42barcelona.com/)
-
 ## Description
 
 Push_swap is a constrained sorting problem: given a sequence of unique signed integers, generate a short sequence of instructions that sorts them in ascending order using only two stacks and eleven permitted operations.
 
-This implementation follows subject version 1.2 and explores three sorting algorithms with different operation-count complexity targets, plus an adaptive dispatcher that selects a strategy according to the initial disorder of the input. The project is developed by two learners at 42 Barcelona using a mob programming approach, with shared ownership of the entire codebase.
+This implementation follows subject version 1.2 and explores three sorting algorithms with different operation-count complexity targets, plus an adaptive dispatcher that selects a strategy according to the initial disorder of the input. The project was developed by two learners at 42 Barcelona using a mob programming approach, with shared ownership of the entire codebase.
 
 The objective is not merely to sort correctly, but to understand the trade-offs between operation count, computational overhead, memory usage and implementation complexity. The solver does not claim to produce a mathematically minimal sequence for every permutation.
 
 ## Contents
 
-- [Instructions](#instructions)
+- [Usage](#usage)
 - [The stack model](#the-stack-model)
 - [Architecture](#architecture)
 - [Sorting strategies](#sorting-strategies)
 - [Benchmark and validation](#benchmark-and-validation)
-  - [Manual evaluation checklist](#manual-evaluation-checklist)
+- [Manual evaluation checklist](#manual-evaluation-checklist)
 - [Bonus: checker](#bonus-checker)
 - [Contributions](#contributions)
 - [Resources](#resources)
 
-## Instructions
-
-### Requirements
-
-- A Unix-like environment (Linux or WSL recommended for the supplied `checker_linux`).
-- A C compiler (`cc`), GNU Make and Bash.
-- GNU core utilities (including `shuf`, `seq` and `wc`) for manual evaluation; Norminette and Valgrind are optional development tools.
-
-### Build
-
-```sh
-git clone https://github.com/FelixRodriguezG/push_swap_rank1_bcn42.git
-cd push_swap_rank1_bcn42
-make
-```
-
-The Makefile builds the bundled Libft and links the `push_swap` executable using `-Wall -Wextra -Werror`. Source files are listed explicitly.
-
-| Target | Purpose |
-| --- | --- |
-| `make` / `make all` | Build the solver. |
-| `make clean` | Remove object files. |
-| `make fclean` | Remove objects, executable and compiled library. |
-| `make re` | Rebuild from scratch. |
-| `make debug` | Rebuild with debugging symbols and optimizations disabled. |
-| `make gdb ARGS="3 2 1"` | Start GDB with the specified arguments. |
-| `make bonus` | Build the custom checker once the bonus is integrated. |
-
-### Usage
+## Usage
 
 ```sh
 ./push_swap [--simple | --medium | --complex | --adaptive] [--bench] <integers...>
@@ -95,37 +63,41 @@ Combined instructions count as one emitted operation. Operations that cannot be 
 ```text
 .
 ├── Makefile
-├── checker_linux          # Supplied reference checker
+├── checker_linux             # Supplied reference checker, if present
 ├── includes/
 │   └── push_swap.h
-├── libft/                 # Bundled C utility library
+├── libft/                    # Bundled C utility library, including get_next_line
 └── srcs/
     ├── main.c
-    ├── bench/             # Benchmark reporting
-    ├── debug/             # Development helpers
-    ├── operations/        # Eleven stack instructions
-    ├── parsing/           # Flags and integer validation
-    ├── stack/             # Node creation, insertion and removal
-    ├── strategies/        # Simple, medium, complex and adaptive
-    └── utils/             # Ranking, disorder and algorithm helpers
+    ├── checker/
+    │   └── checker.c         # Custom bonus checker
+    ├── bench/                # Benchmark reporting
+    ├── debug/                # Development helpers
+    ├── operations/           # Eleven stack instructions
+    ├── parsing/              # Flags and integer validation
+    ├── stack/                # Node creation, insertion and removal
+    ├── strategies/           # Simple, medium, complex and adaptive
+    └── utils/                # Ranking, disorder and algorithm helpers
 ```
 
 The stacks use doubly linked circular lists. Each node stores its original value, its rank and pointers to its next and previous neighbors. Rotations can therefore update the head pointer in constant time; pushes transfer existing nodes rather than allocating new ones. The program uses explicit context structures rather than global variables.
 
-The execution pipeline is:
+The `push_swap` execution pipeline is:
 
 ```mermaid
 flowchart TD
     A[Parse flags and validate integers] --> B[Build stack A]
     B --> C[Measure initial disorder]
     C --> D{Already sorted?}
-    D -->|Yes| G[No operations]
+    D -->|Yes| G[Emit no operations]
     D -->|No| E[Select requested or adaptive strategy]
     E --> F[Emit stack operations to stdout]
     F --> H[Free stacks]
     G --> H
     H --> I[Optional benchmark to stderr]
 ```
+
+The custom `checker` is a separate executable. It parses the initial integers into stack A, initializes B as empty, reads instructions from standard input with `get_next_line`, validates and executes each instruction, and checks the final state at EOF. It does not echo the instructions it executes.
 
 ## Sorting strategies
 
@@ -150,17 +122,15 @@ For a stack of size k, bringing a target to the top needs at most floor(k/2) rot
 
 ```mermaid
 flowchart TD
-    A1[Start with stacks A and B
-B is empty] --> A2{Is A empty?}
-    A2 -->|No| A3[Find minimum value in A]
-    A3 --> A4[Rotate A in the shorter direction
-until the minimum is on top]
+    A1[Start with A populated and B empty] --> A2{Is A empty?}
+    A2 -->|No| A3[Find the minimum value in A]
+    A3 --> A4[Rotate A in the shorter direction until the minimum is on top]
     A4 --> A5[pb]
     A5 --> A2
     A2 -->|Yes| A6{Is B empty?}
     A6 -->|No| A7[pa]
     A7 --> A6
-    A6 -->|Yes| A8[End: A sorted]
+    A6 -->|Yes| A8[End: A is sorted]
 ```
 
 ### Medium — rank-based chunk sorting
@@ -179,29 +149,24 @@ The chunk width balances the number of ranges against the work needed within eac
 
 ```mermaid
 flowchart TD
-    B1[Assign rank to each value]
-    B1 --> B2[Set chunk boundaries
-min = 0, max = chunk_size - 1]
-    B2 --> B3{Does A still contain
-elements in the current chunk?}
-    B3 -->|Yes| B4[Find closest rank in current chunk]
-    B4 --> B5[Rotate A to bring target to top]
+    B1[Assign a rank to each value] --> B2[Set the first chunk boundaries]
+    B2 --> B3{Does A contain a value in this chunk?}
+    B3 -->|Yes| B4[Find the closest rank in the active chunk]
+    B4 --> B5[Rotate A to bring the target to the top]
     B5 --> B6[pb]
-    B6 --> B7{Is pushed rank in the
-lower half of the chunk?}
-    B7 -->|Yes| B8[Rotate B
-use rr when beneficial]
+    B6 --> B7{Is the rank in the lower half of the chunk?}
+    B7 -->|Yes| B8[Rotate B; use rr when beneficial]
     B7 -->|No| B3
     B8 --> B3
-    B3 -->|No| B9{Is A empty?}
-    B9 -->|No| B10[Advance chunk boundaries]
+    B3 -->|No| B9{Are there more chunks to process?}
+    B9 -->|Yes| B10[Advance the chunk boundaries]
     B10 --> B3
-    B9 -->|Yes| B11{Is B empty?}
-    B11 -->|No| B12[Find maximum in B]
-    B12 --> B13[Rotate B to bring max to top]
+    B9 -->|No| B11{Is B empty?}
+    B11 -->|No| B12[Find the maximum rank in B]
+    B12 --> B13[Rotate B to bring the maximum to the top]
     B13 --> B14[pa]
     B14 --> B11
-    B11 -->|Yes| B15[End: A sorted]
+    B11 -->|Yes| B15[End: A is sorted]
 ```
 
 ### Complex — most significant digit (MSD) radix sort
@@ -222,63 +187,56 @@ The preprocessing implementation computes ranks by pairwise comparisons in O(n²
 
 ```mermaid
 flowchart TD
-    C1[Assign ranks 0..n-1]
-    C1 --> C2[Find highest relevant bit]
-    C2 --> C3[Call msd_sort_a(size, bit)]
-    C3 --> C4{Segment size <= 2?}
-    C4 -->|Yes| C5[Handle base case directly]
-    C4 -->|No| C6[Split expected segment into
-zeros and ones for current bit]
-    C6 --> C7{Sorting segment in A?}
-    C7 -->|Yes| C8[partition_a:
-push 0-bit ranks to B
-rotate 1-bit ranks in A]
-    C7 -->|No| C9[partition_b:
-push 1-bit ranks to A
-rotate 0-bit ranks in B]
-    C8 --> C10[Restore local rotations if needed]
+    C1["Assign ranks from 0 to n minus 1"] --> C2["Find the most significant relevant bit"]
+    C2 --> C3["Call msd_sort_a with the segment size and bit"]
+    C3 --> C4{"Is the segment size at most 2?"}
+    C4 -->|Yes| C5["Handle the segment with a direct base case"]
+    C5 --> C15(["Return from this recursive call"])
+    C4 -->|No| C6["Partition the active segment by the current bit"]
+    C6 --> C7{"Is the active segment in A?"}
+    C7 -->|Yes| C8["In A: push zero-bit ranks to B; rotate one-bit ranks"]
+    C7 -->|No| C9["In B: push one-bit ranks to A; rotate zero-bit ranks"]
+    C8 --> C10["Restore local rotations when required"]
     C9 --> C10
-    C10 --> C11[Recurse on higher-rank side
-with next lower bit]
-    C11 --> C12[Recurse on lower-rank side
-with next lower bit]
-    C12 --> C13{More recursion needed?}
+    C10 --> C11["Recurse on the higher-rank partition with the next lower bit"]
+    C11 --> C12["Recurse on the lower-rank partition with the next lower bit"]
+    C12 --> C13{"Does another partition require sorting?"}
     C13 -->|Yes| C4
-    C13 -->|No| C14[End: A sorted]
+    C13 -->|No| C14["All recursive segments are sorted"]
 ```
 
 ### Adaptive — disorder-based selection
 
 The adaptive strategy measures the initial disorder of stack A before any operations are performed. The implementation traverses the circular doubly linked list and counts each pair of elements exactly once.
 
-The following function is taken directly from [`srcs/utils/push_swap_utils.c`](srcs/utils/push_swap_utils.c):
+The following function is taken directly from `srcs/utils/push_swap_utils.c`:
 
 ```c
-double	compute_disorder(const t_stack *stack)
+double compute_disorder(const t_stack *stack)
 {
-	const t_stack	*i;
-	const t_stack	*j;
-	long			mistakes;
-	long			total_pairs;
+    const t_stack *i;
+    const t_stack *j;
+    long          mistakes;
+    long          total_pairs;
 
-	if (!stack || stack->next == stack)
-		return (0.0);
-	mistakes = 0;
-	total_pairs = 0;
-	i = stack;
-	while (i != stack->prev)
-	{
-		j = i->next;
-		while (j != stack)
-		{
-			if (i->value > j->value)
-				mistakes++;
-			total_pairs++;
-			j = j->next;
-		}
-		i = i->next;
-	}
-	return ((double)mistakes / total_pairs);
+    if (!stack || stack->next == stack)
+        return (0.0);
+    mistakes = 0;
+    total_pairs = 0;
+    i = stack;
+    while (i != stack->prev)
+    {
+        j = i->next;
+        while (j != stack)
+        {
+            if (i->value > j->value)
+                mistakes++;
+            total_pairs++;
+            j = j->next;
+        }
+        i = i->next;
+    }
+    return ((double)mistakes / total_pairs);
 }
 ```
 
@@ -298,11 +256,11 @@ The cutoffs follow the subject's required regimes. Simple extraction is the base
 ```mermaid
 flowchart TD
     D1[Parse input and build stack A] --> D2[Compute initial disorder D]
-    D2 --> D3{D == 0?}
+    D2 --> D3{Is D equal to 0?}
     D3 -->|Yes| D4[Emit no operations]
-    D3 -->|No| D5{D < 0.2?}
+    D3 -->|No| D5{Is D below 0.2?}
     D5 -->|Yes| D6[Run Simple]
-    D5 -->|No| D7{D < 0.5?}
+    D5 -->|No| D7{Is D below 0.5?}
     D7 -->|Yes| D8[Run Medium]
     D7 -->|No| D9[Run Complex MSD]
     D4 --> D10[End]
@@ -334,7 +292,7 @@ The limits are strict inequalities, not inclusive.
 
 ### Measured performance
 
-An internal development validation suite was run after restoring operation output in benchmark mode. The suite is not included in the submitted repository; the manual evaluation checklist below requires no additional script. It used seed `42`, 200 random inputs per size (the same inputs for each strategy), and every permutation of sizes 1 through 5. All 2,304 strategy/input combinations passed, with zero failures reported by the suite, including its separate input-validation checks.
+An internal development validation suite was run after restoring operation output in benchmark mode. The suite is not included in the submitted repository; the manual evaluation checklist below requires no additional script. It used seed `42`, 200 random inputs per size (the same inputs for each strategy), and every permutation of sizes 2 through 5. All 2,304 strategy/input combinations passed, with zero failures reported by the suite, including its separate input-validation checks.
 
 The campaign covered 576 generated input cases: 400 random inputs, 153 exhaustive permutations, 22 structured and disorder-boundary cases, and one signed-integer-limit case. The results below include **only the random inputs**, so each row summarizes 200 validated runs.
 
@@ -371,13 +329,11 @@ The separate structured and inversion-boundary cases also passed correctness che
 
 These measurements describe this test campaign, not an asymptotic proof, a guarantee for every permutation, or an official evaluation result. The custom bonus checker was not used for this campaign.
 
-### Manual evaluation checklist
+## Manual evaluation checklist
 
-The following tests can be run directly from the repository root during peer evaluation. No external validation script or Python installation is required. Commands use **Bash** on Linux/WSL and standard command-line utilities. If your interactive shell is Fish, run `bash` first.
+The following tests can be run from the project root. Commands use **Bash** on Linux/WSL and standard command-line utilities. If your interactive shell is Fish, run `bash` first.
 
-Use the supplied `checker_linux` for the mandatory part. The custom `checker` can be tested separately once the bonus is integrated.
-
-#### 1. Compilation and Makefile
+### 1. Makefile targets
 
 ```bash
 make fclean
@@ -386,17 +342,18 @@ make
 make clean
 make
 make re
+make bonus
 ```
 
-**Expected:** all builds succeed with `-Wall -Wextra -Werror`. The second consecutive `make` must neither recompile nor relink; `clean` removes object files, and `re` rebuilds from scratch.
+**Expected:** all targets build successfully with `-Wall -Wextra -Werror`. The second consecutive `make` must neither recompile nor relink; `clean` removes object files, and `re` rebuilds from scratch. `make bonus` builds the custom `checker` executable.
 
-If needed, make the supplied Linux checker executable:
+If the supplied Linux reference checker is present, make it executable:
 
 ```bash
 chmod +x checker_linux
 ```
 
-#### 2. Empty, sorted and small inputs
+### 2. Empty, sorted and small inputs
 
 ```bash
 ./push_swap
@@ -418,7 +375,7 @@ chmod +x checker_linux
 
 **Expected:** the first command emits exactly `sa` followed by a newline; each pipeline prints `OK`. The last two tests verify mixed argument formats, signed values and integer limits.
 
-#### 3. Force each sorting strategy
+### 3. Force each sorting strategy
 
 Use the same input for every selector to compare correctness and operation counts fairly:
 
@@ -434,7 +391,7 @@ ARG=(4 67 3 87 23 -10 0 42)
 
 **Expected:** each checker invocation prints `OK`; benchmark metrics report the appropriate strategy. The last two commands must select the same internal method because adaptive mode is the default.
 
-#### 4. Disorder and adaptive thresholds
+### 4. Disorder and adaptive thresholds
 
 The following inputs have known inversion counts. The five-element permutations contain ten unique pairs, making the 20% and 50% boundaries easy to verify manually.
 
@@ -460,7 +417,7 @@ The following inputs have known inversion counts. The five-element permutations 
 
 The sorted case must also report `total_ops: 0`. The redirection hides stdout only; benchmark statistics remain visible on stderr.
 
-#### 5. Invalid arguments and error handling
+### 5. Invalid arguments and error handling
 
 ```bash
 ./push_swap 1 2 1
@@ -485,10 +442,10 @@ To verify the output channels explicitly:
 ```bash
 ./push_swap 1 1 2>/dev/null | wc -l   # 0
 ./push_swap 1 1 >/dev/null           # Error on stderr
-./push_swap 1 1; echo "$?"           # Error, then a non-zero exit status
+./push_swap 1 1; echo "$?"          # Error, then a non-zero exit status
 ```
 
-#### 6. Benchmark output and operation counters
+### 6. Benchmark output and operation counters
 
 ```bash
 TMP=$(mktemp -d)
@@ -509,7 +466,7 @@ rm -r "$TMP"
 
 **Expected:** `cmp` prints nothing (the operation streams are identical); the plain stderr file contains zero bytes; the checker prints `OK`. The line count equals `total_ops`, and every instruction frequency matches its benchmark counter (instructions absent from the stream must have a count of zero). The sum of the eleven counters equals `total_ops`.
 
-#### 7. Performance — random inputs of 100 and 500 integers
+### 7. Performance — random inputs of 100 and 500 integers
 
 Generate unique integers with GNU `shuf`. Keep each generated input unchanged while comparing strategies.
 
@@ -529,15 +486,13 @@ mapfile -t ARG < <(shuf -i 0-999999 -n 500)
 
 **Expected:** `OK` in every case. Compare `total_ops` with the [subject performance thresholds](#subject-performance-thresholds). For the default adaptive mode, the minimum targets are fewer than 2,000 operations for 100 integers and fewer than 12,000 for 500 integers. Medium is particularly effective at 100 elements; Complex MSD is particularly effective at 500 elements in the development sample. Individual results may vary.
 
-Repeat with freshly generated inputs to avoid relying on a single favorable permutation. To compare the quadratic baseline as well, run `./push_swap --simple --bench "${ARG[@]}" | ./checker_linux "${ARG[@]}"` on the same input; the baseline is expected to be expensive when forced on large random inputs.
-
-To count emitted instructions independently of benchmark mode:
+Repeat with freshly generated inputs to avoid relying on a single favorable permutation. To count emitted instructions independently of benchmark mode:
 
 ```bash
 ./push_swap "${ARG[@]}" | wc -l
 ```
 
-#### 8. Structured inputs and radix boundaries
+### 8. Structured inputs and radix boundaries
 
 ```bash
 mapfile -t ARG < <(seq 0 99)
@@ -567,7 +522,7 @@ done
 
 **Expected:** `OK` for every size.
 
-#### 9. Norm and memory management
+### 9. Norm and memory management
 
 If Norminette and Valgrind are installed in the evaluation environment:
 
@@ -580,37 +535,42 @@ valgrind --leak-check=full --show-leak-kinds=all --errors-for-leak-kinds=all --e
 valgrind --leak-check=full --show-leak-kinds=all --errors-for-leak-kinds=all --error-exitcode=99 ./push_swap 1 2 1
 ```
 
-**Expected:** no Norm violations, no memory leaks and no invalid memory accesses. The final command intentionally exercises cleanup after a parsing error; the program's `Error` message and unsuccessful exit are expected, but Valgrind must report zero memory errors. Repeat on the bonus sources and executable once integrated.
+**Expected:** no Norm violations, no memory leaks and no invalid memory accesses. The final command intentionally exercises cleanup after a parsing error; the program's `Error` message and unsuccessful exit are expected, but Valgrind must report zero memory errors.
 
-#### 10. Bonus checker evaluation (after integration)
+### 10. Bonus checker evaluation
+
+Build the custom checker and test its behavior independently of `push_swap`:
 
 ```bash
 make bonus
 
-# Successful sorting and no-op behavior
-printf 'sa\n' | ./checker 2 1
+# No instructions: already sorted / not sorted
 ./checker 1 2 3 < /dev/null
-printf 'sa\nsb\npa\nrb\nrrb\n' | ./checker 1
+./checker 2 1 < /dev/null
 
-# Valid instructions that do not produce a sorted final state
-./checker 3 2 1 < /dev/null
-printf 'pb\n' | ./checker 1 2 3
+# Valid instructions
+printf 'sa\n' | ./checker 2 1
+printf 'sa\nrra\n' | ./checker 3 2 1
+printf 'pb\n' | ./checker 1 2
 
-# Invalid arguments or malformed instructions
-./checker 1 1 < /dev/null
-./checker 2147483648 < /dev/null
-./checker "" 1 < /dev/null
-printf 'invalid\n' | ./checker 2 1
+# Invalid instructions and malformed lines
+printf 'sx\n' | ./checker 2 1
+printf 'saX\n' | ./checker 2 1
 printf 'sa \n' | ./checker 2 1
 printf 'sa' | ./checker 2 1
 
-# No arguments
+# Invalid arguments and no arguments
+./checker 1 1 < /dev/null
+./checker 2147483648 < /dev/null
+./checker "" 1 < /dev/null
 ./checker < /dev/null
 ```
 
-**Expected:** the first three checker commands print `OK`, the next two print `KO`, the six invalid-input commands print `Error` on stderr, and the final command produces no output. In particular, stack B must be empty even if A is sorted, and instructions must be newline-terminated.
+**Expected:** the first command prints `OK`; the second prints `KO`; `sa` on `2 1` prints `OK`; `sa` followed by `rra` on `3 2 1` prints `OK`; `pb` leaves B non-empty and therefore prints `KO`. Each malformed instruction and invalid argument must print `Error` on standard error. The final no-argument command produces no output.
 
-Exercise all eleven operations and check the result against the reference checker:
+The checker must print only `OK` or `KO` for valid input. It must not echo the operations it executes. Invalid input or an unknown instruction must print `Error` to standard error.
+
+Exercise all eleven operations and compare the custom checker with the supplied reference checker:
 
 ```bash
 printf 'pb\npb\nss\nrr\nrrr\nra\nrra\nrb\nrrb\nsb\nsa\npa\npa\n' | ./checker_linux 4 3 2 1
@@ -618,33 +578,32 @@ printf 'pb\npb\nss\nrr\nrrr\nra\nrra\nrb\nrrb\nsb\nsa\npa\npa\n' | ./checker 4 3
 
 mapfile -t ARG < <(shuf -i 0-999999 -n 100)
 ./push_swap --medium "${ARG[@]}" | ./checker "${ARG[@]}"
+./push_swap --complex "${ARG[@]}" | ./checker "${ARG[@]}"
+./push_swap "${ARG[@]}" | ./checker "${ARG[@]}"
 ```
 
-**Expected:** both checkers agree on the first two commands, and the final pipeline prints `OK`. Repeat with Complex and 500 integers. These bonus checks are evaluation instructions, not previously verified results.
+**Expected:** both checkers print `KO` for the eleven-operation sequence and agree with each other; each `push_swap` pipeline prints `OK`. Repeat with 500 integers. These commands are evaluation tests, not a claim that every possible input or instruction sequence has been exhaustively tested.
 
 
 ## Bonus: checker
 
-**Status: planned for integration on December 7, 2026.** The repository currently contains the supplied `checker_linux`, not the completed custom bonus executable. The following describes the required interface, not a verified implementation.
-
-The custom `checker` receives the original integers, reads newline-terminated instructions from stdin and executes them without printing the instructions again. At EOF it reports:
-
-| Output | Meaning |
-| --- | --- |
-| `OK` | A is sorted and B is empty. |
-| `KO` | A is not sorted or B is not empty. |
-| `Error` (stderr) | Invalid input or malformed/unknown instruction. |
-
-Once the bonus is integrated:
+The project includes a custom `checker` executable, built separately from `push_swap`. It receives the initial integers as command-line arguments and reads the operation sequence from standard input. Each line is checked against the eleven permitted instructions and dispatched to the corresponding stack operation. At EOF, the checker validates the final state: stack A must be sorted in ascending order and stack B must be empty.
 
 ```sh
-make bonus
 ./push_swap --complex 3 2 1 | ./checker 3 2 1
 printf 'sa\n' | ./checker 2 1
 printf 'pb\n' | ./checker 2 1
 ```
 
-The first two examples should print `OK`; the last should print `KO`. No arguments should produce no output. The bonus will be evaluated only after all mandatory requirements are satisfied.
+The first two examples print `OK`; the last prints `KO` because B is not empty. When run interactively, finish entering instructions with Ctrl+D. When instructions arrive through a pipe, EOF is received automatically when the producer closes its output.
+
+| Checker output | Meaning |
+| --- | --- |
+| `OK` | A is sorted and B is empty. |
+| `KO` | A is not sorted or B is not empty. |
+| `Error` on stderr | Invalid arguments or an unknown/malformed instruction. |
+
+For valid input, the checker prints only `OK` or `KO`; it does not print the operations being replayed. With no integer arguments, it produces no output.
 
 ## Contributions
 
@@ -661,19 +620,20 @@ Their joint contributions include:
 - Circular doubly linked stacks and the eleven permitted operations.
 - Design and implementation of the Simple, Medium, Complex and Adaptive strategies.
 - Disorder measurement, benchmark instrumentation and performance optimization.
+- The bonus checker, including instruction parsing and final-state validation.
 - Code review, correctness testing and technical decision-making.
 
 Both learners share responsibility for the entire implementation and its technical decisions. Source-file authorship and Git commit ownership do not necessarily reflect individual contributions, as the code was developed collaboratively. Both learners are expected to be able to explain and defend every part of the project.
 
 ## Resources
 
-- [Donald E. Knuth — The Art of Computer Programming](https://www-cs-faculty.stanford.edu/~knuth/taocp.html), Volume 3: Sorting and Searching.
-- [NIST Dictionary of Algorithms and Data Structures](https://www.nist.gov/dads) — algorithm terminology and complexity concepts.
-- [Princeton Algorithms — Radix Sorts](https://algs4.cs.princeton.edu/51radix/) — MSD and LSD partitioning principles.
-- [GNU Make Manual](https://www.gnu.org/software/make/manual/) — build targets and dependencies.
-- [42 Norminette](https://github.com/42School/norminette) — coding-style validation.
+- Donald E. Knuth — *The Art of Computer Programming*, Volume 3: Sorting and Searching.
+- NIST Dictionary of Algorithms and Data Structures — algorithm terminology and complexity concepts.
+- Princeton Algorithms — Radix Sorts, MSD and LSD partitioning principles.
+- GNU Make Manual — build targets and dependencies.
+- 42 Norminette — coding-style validation.
 - Push_swap subject v1.2 — authoritative project requirements and evaluation criteria.
 
-### Use of AI
+## Use of AI
 
 ChatGPT was used as a learning and review aid to discuss sorting strategies, reason about pointer manipulation and recursive partitions, identify optimization opportunities, interpret benchmark output, and assist with drafting this README and an internal development validation tool (not included in the submitted repository), and the manual evaluation checklist. Algorithm choices and generated material must be understood, tested and reviewed by both learners before submission. This disclosure should be updated if additional AI-assisted tasks are performed during bonus development.

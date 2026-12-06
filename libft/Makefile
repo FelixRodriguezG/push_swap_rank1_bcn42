@@ -105,7 +105,10 @@ SRC_LSTS		= ft_lstnew.c \
 				  ft_lstclear.c \
 				  ft_lstiter.c \
 				  ft_lstmap.c
+				  
 
+SRC_GNL			= get_next_line.c \
+				  get_next_line_utils.c 
 # All sources
 
 SRC_FILES		= $(SRC_CHARS) \
@@ -113,7 +116,8 @@ SRC_FILES		= $(SRC_CHARS) \
 				  $(SRC_STR) \
 				  $(SRC_ADD) \
 				  $(SRC_FD) \
-				  $(SRC_LSTS)
+				  $(SRC_LSTS) \
+				  $(SRC_GNL)
 
 # Objects
 
