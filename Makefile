@@ -6,7 +6,7 @@
 #    By: felix <felix@student.42.fr>                +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2026/11/17 21:28:12 by imelkonj          #+#    #+#              #
-#    Updated: 2026/12/06 20:18:44 by felix            ###   ########.fr        #
+#    Updated: 2026/12/07 12:51:05 by felix            ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -44,7 +44,8 @@ INCLUDES		= includes
 LIBFT_DIR		= libft
 
 LIBFT			= $(LIBFT_DIR)/libft.a
-HEADER			= $(INCLUDES)/push_swap.h
+HEADERS		= $(INCLUDES)/push_swap.h \
+			  $(LIBFT_DIR)/libft.h
 
 # ==============================================================================
 # 4. COLORS
@@ -104,6 +105,7 @@ STRATEGIES		= $(addprefix $(SRC_DIR)/strategies/, \
 
 UTILS			= $(addprefix $(SRC_DIR)/utils/, \
 				  push_swap_utils.c \
+				  simple_utils.c \
 				  medium_utils.c \
 				  complex_utils.c \
 				  bench_utils.c \
@@ -156,15 +158,19 @@ $(NAME): $(LIBFT) $(OBJS)
 	@printf "\n$(GREEN)✔ $(PROJECT)$(DEF_COLOR) - Build successful\n"
 	$(eval BUILD_DONE = 1)
 
-$(LIBFT):
+# Always enter Libft's Makefile so it can decide whether it needs rebuilding.
+$(LIBFT): FORCE
 	@$(MAKE) -C $(LIBFT_DIR)
+
+# Phony target used to force Make to re-check Libft on every build.
+FORCE:
 
 bonus: $(BONUS_NAME)
 
 $(BONUS_NAME): $(LIBFT) $(OBJS) $(CHECKER_OBJ)
 	@$(CC) $(CFLAGS) $(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(CHECKER_OBJ) $(LIBFT) -o $(BONUS_NAME)
 
-$(CHECKER_OBJ): $(CHECKER_MAIN) $(HEADER)
+$(CHECKER_OBJ): $(CHECKER_MAIN) $(HEADERS)
 	@$(MKDIR) $(dir $@)
 	@$(CC) $(CFLAGS) -c $< -o $@
 
@@ -172,7 +178,7 @@ $(CHECKER_OBJ): $(CHECKER_MAIN) $(HEADER)
 # 8. COMPILATION
 # ==============================================================================
 
-$(OBJ_DIR)/%.o: $(SRC_DIR)/%.c $(HEADER)
+$(OBJ_DIR)/%.o: $(SRC_DIR)/%.c $(HEADERS)
 	@$(MKDIR) $(dir $@)
 	@$(CC) $(CFLAGS) -c $< -o $@
 	@count=0; \
@@ -224,4 +230,4 @@ gdb: debug
 # 11. PHONY TARGETS
 # ==============================================================================
 
-.PHONY: all clean fclean re debug gdb bonus
+.PHONY: all clean fclean re debug gdb bonus FORCE

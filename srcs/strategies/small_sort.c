@@ -6,7 +6,7 @@
 /*   By: felix <felix@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/06 19:06:23 by felix             #+#    #+#             */
-/*   Updated: 2026/12/06 20:23:22 by felix            ###   ########.fr       */
+/*   Updated: 2026/12/06 21:27:45 by felix            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,7 +18,7 @@ static void	sort_two(t_stack **a, t_bench *stats)
 		sa(a, stats);
 }
 
-static void	sort_three(t_stack **a, t_bench *stats)
+void	sort_three(t_stack **a, t_bench *stats)
 {
 	t_stack	*target;
 	int		position;

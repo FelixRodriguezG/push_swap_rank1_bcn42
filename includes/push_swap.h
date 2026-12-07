@@ -6,7 +6,7 @@
 /*   By: felix <felix@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/17 21:28:33 by imelkonj          #+#    #+#             */
-/*   Updated: 2026/12/04 15:41:06 by felixrod         ###   ########.fr       */
+/*   Updated: 2026/12/07 13:16:15 by felix            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -88,6 +88,13 @@ typedef struct s_options
 	int			start;
 	t_bench		bench;
 }	t_options;
+
+typedef struct s_greedy
+{
+	int	rotations_a;
+	int	rotations_b;
+	int	cost;
+}	t_greedy;
 
 typedef struct s_msd
 {
@@ -175,6 +182,14 @@ void		medium(t_stack **a, t_stack **b, t_bench *stats);
 void		complex(t_stack **a, t_stack **b, t_bench *stats);
 t_strategy	adaptive(t_stack **a, t_stack **b, t_bench *stats);
 void		small_sort(t_stack **a, t_stack **b, t_bench *stats);
+void		sort_three(t_stack **a, t_bench *stats);
+
+/* ************************************************************************** */
+/*                                SIMPLE UTILS                                */
+/* ************************************************************************** */
+
+t_greedy	get_best_rotation(t_stack *a, t_stack *b,
+				t_stack *node_a, t_stack *node_b);
 
 /* ************************************************************************** */
 /*                                MEDIUM UTILS                                */
