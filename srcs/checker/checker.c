@@ -6,7 +6,7 @@
 /*   By: felix <felix@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/05 20:59:11 by imelkonj          #+#    #+#             */
-/*   Updated: 2026/12/06 19:03:28 by felix            ###   ########.fr       */
+/*   Updated: 2026/12/07 19:59:38 by felix            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -22,7 +22,7 @@ static int	ft_strcmp(char *s1, char *s2)
 	return ((unsigned char)s1[i] - (unsigned char)s2[i]);
 }
 
-static void	execute_line(t_stack **a, t_stack **b, char *line)
+static int	execute_line(t_stack **a, t_stack **b, char *line)
 {
 	if (!(ft_strcmp(line, "sa\n")))
 		sa(a, NULL);
@@ -47,7 +47,14 @@ static void	execute_line(t_stack **a, t_stack **b, char *line)
 	else if (!(ft_strcmp(line, "rrr\n")))
 		rrr(a, b, NULL);
 	else
-		handle_error();
+		return (0);
+	return (1);
+}
+
+static void	free_stacks(t_stack **a, t_stack **b)
+{
+	stack_clear(a);
+	stack_clear(b);
 }
 
 static void	validation_stacks(t_stack *a, t_stack *b)
@@ -71,12 +78,17 @@ int	main(int argc, char **argv)
 	line = get_next_line(0);
 	while (line)
 	{
-		execute_line(&a, &b, line);
+		if (!execute_line(&a, &b, line))
+		{
+			free(line);
+			free_stacks(&a, &b);
+			get_next_line(-1);
+			handle_error();
+		}
 		free(line);
 		line = get_next_line(0);
 	}
 	validation_stacks(a, b);
-	stack_clear(&a);
-	stack_clear(&b);
+	free_stacks(&a, &b);
 	return (0);
 }

@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   get_next_line.c                                    :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: imelkonj <imelkonj@student.42barcelona.co  +#+  +:+       +#+        */
+/*   By: felix <felix@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/26 20:58:56 by imelkonj          #+#    #+#             */
-/*   Updated: 2026/11/13 13:32:16 by imelkonj         ###   ########.fr       */
+/*   Updated: 2026/12/07 19:50:48 by felix            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -65,6 +65,8 @@ char	*get_next_line(int fd)
 	static char	*stash;
 	char		*buf;
 
+	if (fd == -1)
+		return (free(stash), stash = NULL, NULL);
 	if (fd < 0 || BUFFER_SIZE <= 0)
 		return (NULL);
 	buf = malloc(BUFFER_SIZE + 1);
