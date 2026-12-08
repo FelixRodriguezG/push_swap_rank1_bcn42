@@ -1,4 +1,4 @@
-*This project was created as part of the 42 curriculum by felixrod and imelkonj.*
+*This project has been created as part of the 42 curriculum by felixrod, imelkonj.*
 
 # Push_swap
 
@@ -14,7 +14,7 @@ The objective is not merely to sort correctly, but to understand the trade-offs 
 
 ## Contents
 
-- [Usage](#usage)
+- [Instructions](#instructions)
 - [The stack model](#the-stack-model)
 - [Architecture](#architecture)
 - [Sorting strategies](#sorting-strategies)
@@ -24,7 +24,21 @@ The objective is not merely to sort correctly, but to understand the trade-offs 
 - [Contributions](#contributions)
 - [Resources](#resources)
 
-## Usage
+## Instructions
+
+### Compilation
+
+```sh
+make          # builds push_swap (and libft) with -Wall -Wextra -Werror
+make bonus    # builds the checker
+make clean    # removes object files
+make fclean   # removes object files and executables
+make re       # rebuilds from scratch
+```
+
+No installation is required: the executables are created at the repository root. A second `make` neither recompiles nor relinks.
+
+### Execution
 
 ```sh
 ./push_swap [--simple | --medium | --complex | --adaptive] [--bench] <integers...>
