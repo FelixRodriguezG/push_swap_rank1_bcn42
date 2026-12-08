@@ -86,6 +86,9 @@ Combined instructions count as one emitted operation. Operations that cannot be 
 
 ## Architecture
 
+<details>
+<summary>Source tree (folders and files)</summary>
+
 ```text
 .
 ├── Makefile
@@ -125,11 +128,16 @@ Combined instructions count as one emitted operation. Operations that cannot be 
     └── bench/                # bench.c, bench_operations.c (--bench report)
 ```
 
+</details>
+
 Prototypes in `includes/push_swap.h` are grouped in the same order as these folders.
 
 The stacks use doubly linked circular lists. Each node stores its original value, its rank and pointers to its next and previous neighbors. Rotations can therefore update the head pointer in constant time; pushes transfer existing nodes rather than allocating new ones. The program uses explicit context structures rather than global variables.
 
-The `push_swap` execution pipeline is:
+The `push_swap` execution pipeline:
+
+<details>
+<summary>Flow chart: execution pipeline</summary>
 
 ```mermaid
 flowchart TD
@@ -143,6 +151,8 @@ flowchart TD
     G --> H
     H --> I[Optional benchmark to stderr]
 ```
+
+</details>
 
 The bonus `checker` is a separate executable described in [Bonus: checker](#bonus-checker).
 
@@ -172,7 +182,8 @@ The cost of a candidate (`srcs/strategies/simple/simple_cost.c`) compares four d
 
 There are O(n) transfers and each one needs at most O(n) rotations, which gives O(n²) emitted instructions. In practice the greedy choice and the merged rotations keep the constant small on both random and nearly sorted inputs in our measurements. The price is CPU time: each of the O(n) steps evaluates O(n) candidates, and each evaluation searches O(n) nodes for the target and positions, so the search costs O(n³) CPU time in the worst case without emitting any instruction.
 
-#### Flow chart
+<details>
+<summary>Flow chart: Simple</summary>
 
 ```mermaid
 flowchart TD
@@ -193,6 +204,8 @@ flowchart TD
     A8 -->|Yes| B4[Rotate the minimum of A to the top]
     B4 --> B5[End: A is sorted]
 ```
+
+</details>
 
 ### Medium — rank-based chunk sorting
 
@@ -222,7 +235,8 @@ Let c = 3·⌈√n⌉ be the chunk width (`get_chunk_size`). There are ⌈n/c⌉
 
 Each row averages 12 random inputs (5 for 1,000 and 2,000).
 
-#### Flow chart
+<details>
+<summary>Flow chart: Medium</summary>
 
 ```mermaid
 flowchart TD
@@ -246,6 +260,8 @@ flowchart TD
     B11 -->|Yes| B15[End: A is sorted]
 ```
 
+</details>
+
 ### Complex — most significant digit (MSD) radix sort
 
 Instead of processing every bit across the whole stack from least to most significant, this implementation recursively partitions contiguous rank ranges beginning with their most significant bit.
@@ -262,7 +278,8 @@ Because ranks are consecutive and distinct, each recursive segment has a predict
 
 The preprocessing implementation computes ranks by pairwise comparisons in O(n²) CPU time without emitting stack operations. Disorder measurement and duplicate detection also use pairwise searches. Consequently, the operation bound is not an end-to-end CPU-time bound.
 
-#### Flow chart
+<details>
+<summary>Flow chart: Complex</summary>
 
 ```mermaid
 flowchart TD
@@ -290,6 +307,8 @@ flowchart TD
     C2 --> A1
 ```
 
+</details>
+
 ### Adaptive — disorder-based selection
 
 The adaptive strategy measures the initial disorder of stack A before any operations are performed. The implementation traverses the circular doubly linked list and counts each pair of elements exactly once.
@@ -315,7 +334,8 @@ The cutoffs follow the subject's required regimes. Greedy insertion handles low 
 
 For n ≤ 5 every strategy delegates to `small_sort`. The benchmark label still shows the selected strategy (for example `Adaptive(Simple)`), not the routine that emitted the operations.
 
-#### Flow chart
+<details>
+<summary>Flow chart: Adaptive</summary>
 
 ```mermaid
 flowchart TD
@@ -332,6 +352,8 @@ flowchart TD
     D8 --> D10
     D9 --> D10
 ```
+
+</details>
 
 ## Benchmark and validation
 
