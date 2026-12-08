@@ -71,14 +71,35 @@ Combined instructions count as one emitted operation. Operations that cannot be 
     ├── main.c
     ├── checker/
     │   └── checker.c         # Custom bonus checker
-    ├── bench/                # Benchmark reporting
-    ├── debug/                # Development helpers
-    ├── operations/           # Eleven stack instructions
+    ├── error/
+    │   └── error.c           # "Error" on stderr and exit
     ├── parsing/              # Flags and integer validation
-    ├── stack/                # Node creation, insertion and removal
-    ├── strategies/           # Simple, medium, complex and adaptive
-    └── utils/                # Ranking, disorder and algorithm helpers
+    │   ├── parse_options.c
+    │   ├── parse_numbers.c
+    │   └── parse_int.c
+    ├── stack/                # Circular doubly linked list
+    │   ├── stack_create.c    # Node creation and insertion
+    │   ├── stack_remove.c    # Removal and cleanup
+    │   ├── stack_query.c     # Size, position, membership
+    │   ├── stack_order.c     # Minimum, maximum, sorted check
+    │   └── stack_metrics.c   # Ranking and disorder
+    ├── operations/           # Eleven stack instructions
+    │   ├── swap_movements.c
+    │   ├── push_movements.c
+    │   ├── rotate_movements.c
+    │   ├── reverse_rotate_movements.c
+    │   └── move_to_top.c     # Shortest rotation to bring a node to the top
+    ├── strategies/
+    │   ├── execute_strategy.c    # Dispatcher
+    │   ├── adaptive/adaptive.c   # Disorder-based selection
+    │   ├── small_sort/small_sort.c
+    │   ├── simple/           # simple.c, simple_cost.c (greedy rotation cost)
+    │   ├── medium/           # medium.c, medium_chunks.c (chunk ranges)
+    │   └── complex/          # complex.c, complex_partition.c (MSD partitions)
+    └── bench/                # bench.c, bench_operations.c (--bench report)
 ```
+
+Prototypes in `includes/push_swap.h` are grouped in the same order as these folders.
 
 The stacks use doubly linked circular lists. Each node stores its original value, its rank and pointers to its next and previous neighbors. Rotations can therefore update the head pointer in constant time; pushes transfer existing nodes rather than allocating new ones. The program uses explicit context structures rather than global variables.
 
@@ -209,7 +230,7 @@ flowchart TD
 
 The adaptive strategy measures the initial disorder of stack A before any operations are performed. The implementation traverses the circular doubly linked list and counts each pair of elements exactly once.
 
-The following function is taken directly from `srcs/utils/push_swap_utils.c`:
+The following function is taken directly from `srcs/stack/stack_metrics.c`:
 
 ```c
 double compute_disorder(const t_stack *stack)
