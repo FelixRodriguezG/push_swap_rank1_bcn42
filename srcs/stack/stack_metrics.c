@@ -1,22 +1,16 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   push_swap_utils.c                                  :+:      :+:    :+:   */
+/*   stack_metrics.c                                    :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: felix <felix@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/12/01 18:43:16 by felix             #+#    #+#             */
-/*   Updated: 2026/12/04 16:17:55 by felixrod         ###   ########.fr       */
+/*   Created: 2026/12/08 19:51:03 by felix             #+#    #+#             */
+/*   Updated: 2026/12/08 19:58:15 by felix            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "push_swap.h"
-
-void	handle_error(void)
-{
-	ft_putstr_fd("Error\n", 2);
-	exit(EXIT_FAILURE);
-}
 
 void	assign_index(t_stack *a)
 {

@@ -104,7 +104,7 @@ typedef struct s_msd
 }	t_msd;
 
 /* ************************************************************************** */
-/*                                   PARSING                                  */
+/*                            PARSING  (parsing/)                             */
 /* ************************************************************************** */
 
 t_options	parse_options(int argc, char **argv);
@@ -112,118 +112,101 @@ t_stack		*parse_numbers(int argc, char **argv, int start);
 int			parse_int(const char **str, int *value);
 
 /* ************************************************************************** */
-/*                              STACK MANAGEMENT                              */
+/*                              STACK  (stack/)                               */
 /* ************************************************************************** */
 
+/* stack_create.c */
 t_stack		*stack_new(int value);
 void		stack_add_front(t_stack **stack, t_stack *node);
 void		stack_add_back(t_stack **stack, t_stack *node);
+
+/* stack_remove.c */
 t_stack		*stack_remove_front(t_stack **stack);
 void		stack_clear(t_stack **stack);
 
-/* ************************************************************************** */
-/*                                STACK UTILS                                 */
-/* ************************************************************************** */
-
-int			stack_size(const t_stack *stack);
-int			stack_contains(const t_stack *stack, int value);
+/* stack_query.c */
 int			stack_position(const t_stack *stack, const t_stack *target);
-void		move_to_top(t_stack **stack, t_stack *target,
-				char stack_id, t_bench *stats);
+int			stack_contains(const t_stack *stack, int value);
+int			stack_size(const t_stack *stack);
 
-/* ************************************************************************** */
-/*                                STACK ORDER                                 */
-/* ************************************************************************** */
-
-int			is_sorted(const t_stack *stack);
-t_stack		*stack_min(t_stack *stack);
+/* stack_order.c */
 t_stack		*stack_max(t_stack *stack);
+t_stack		*stack_min(t_stack *stack);
+int			is_sorted(const t_stack *stack);
+
+/* stack_metrics.c */
 void		assign_index(t_stack *a);
 double		compute_disorder(const t_stack *stack);
 
 /* ************************************************************************** */
-/*                              SWAP OPERATIONS                               */
+/*                         OPERATIONS  (operations/)                          */
 /* ************************************************************************** */
 
+/* swap_movements.c */
 void		sa(t_stack **a, t_bench *stats);
 void		sb(t_stack **b, t_bench *stats);
 void		ss(t_stack **a, t_stack **b, t_bench *stats);
 
-/* ************************************************************************** */
-/*                              PUSH OPERATIONS                               */
-/* ************************************************************************** */
-
+/* push_movements.c */
 void		pa(t_stack **a, t_stack **b, t_bench *stats);
 void		pb(t_stack **a, t_stack **b, t_bench *stats);
 
-/* ************************************************************************** */
-/*                             ROTATE OPERATIONS                              */
-/* ************************************************************************** */
-
+/* rotate_movements.c */
 void		ra(t_stack **a, t_bench *stats);
 void		rb(t_stack **b, t_bench *stats);
 void		rr(t_stack **a, t_stack **b, t_bench *stats);
 
-/* ************************************************************************** */
-/*                         REVERSE ROTATE OPERATIONS                          */
-/* ************************************************************************** */
-
+/* reverse_rotate_movements.c */
 void		rra(t_stack **a, t_bench *stats);
 void		rrb(t_stack **b, t_bench *stats);
 void		rrr(t_stack **a, t_stack **b, t_bench *stats);
 
+/* move_to_top.c */
+void		move_to_top(t_stack **stack, t_stack *target,
+				char stack_id, t_bench *stats);
+
 /* ************************************************************************** */
-/*                                 STRATEGIES                                 */
+/*                         STRATEGIES  (strategies/)                          */
 /* ************************************************************************** */
 
+/* execute_strategy.c */
 void		execute_strategy(t_stack **a, t_stack **b, t_options *opt);
-void		simple(t_stack **a, t_stack **b, t_bench *stats);
-void		medium(t_stack **a, t_stack **b, t_bench *stats);
-void		complex(t_stack **a, t_stack **b, t_bench *stats);
+
+/* adaptive/adaptive.c */
 t_strategy	adaptive(t_stack **a, t_stack **b, t_bench *stats);
+
+/* small_sort/small_sort.c */
 void		small_sort(t_stack **a, t_stack **b, t_bench *stats);
 void		sort_three(t_stack **a, t_bench *stats);
 
-/* ************************************************************************** */
-/*                                SIMPLE UTILS                                */
-/* ************************************************************************** */
-
+/* simple/simple.c, simple/simple_cost.c */
+void		simple(t_stack **a, t_stack **b, t_bench *stats);
 t_greedy	get_best_rotation(t_stack *a, t_stack *b,
 				t_stack *node_a, t_stack *node_b);
 
-/* ************************************************************************** */
-/*                                MEDIUM UTILS                                */
-/* ************************************************************************** */
-
+/* medium/medium.c, medium/medium_chunks.c */
+void		medium(t_stack **a, t_stack **b, t_bench *stats);
 int			get_chunk_size(int size);
 int			is_in_chunk(int index, int min, int max);
 t_stack		*find_closest(t_stack *a, int min, int max);
 
-/* ************************************************************************** */
-/*                               COMPLEX UTILS                                */
-/* ************************************************************************** */
-
+/* complex/complex.c, complex/complex_partition.c */
+void		complex(t_stack **a, t_stack **b, t_bench *stats);
 void		partition_a(t_msd *ctx, int size, int bit, int pending_pushes);
 void		partition_b(t_msd *ctx, int size, int bit, int pending_pushes);
 void		msd_small_b(t_msd *ctx, int size);
 
 /* ************************************************************************** */
-/*                                  BENCHMARK                                 */
+/*                            BENCHMARK  (bench/)                             */
 /* ************************************************************************** */
 
 void		print_bench(const t_options *opt);
 void		print_operations(const t_bench *stats);
 
 /* ************************************************************************** */
-/*                               ERROR HANDLING                               */
+/*                              ERROR  (error/)                               */
 /* ************************************************************************** */
 
 void		handle_error(void);
-
-/* ************************************************************************** */
-/*                                  DEBUGGING                                 */
-/* ************************************************************************** */
-
-void		print_stacks(t_stack *a, t_stack *b);
 
 #endif

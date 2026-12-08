@@ -81,7 +81,10 @@ PARSING			= $(addprefix $(SRC_DIR)/parsing/, \
 
 STACK			= $(addprefix $(SRC_DIR)/stack/, \
 				  stack_create.c \
-				  stack_remove.c)
+				  stack_remove.c \
+				  stack_query.c \
+				  stack_order.c \
+				  stack_metrics.c)
 
 # Operations
 
@@ -89,36 +92,31 @@ MOVEMENTS		= $(addprefix $(SRC_DIR)/operations/, \
 				  swap_movements.c \
 				  push_movements.c \
 				  rotate_movements.c \
-				  reverse_rotate_movements.c)
+				  reverse_rotate_movements.c \
+				  move_to_top.c)
 
 # Sorting strategies
 
 STRATEGIES		= $(addprefix $(SRC_DIR)/strategies/, \
 				  execute_strategy.c \
-				  simple.c \
-				  medium.c \
-				  complex.c \
-				  adaptive.c \
-				  small_sort.c)
-
-# Utilities
-
-UTILS			= $(addprefix $(SRC_DIR)/utils/, \
-				  push_swap_utils.c \
-				  simple_utils.c \
-				  medium_utils.c \
-				  complex_utils.c \
-				  bench_utils.c \
-				  stack_utils.c \
-				  stack_order.c)
+				  adaptive/adaptive.c \
+				  small_sort/small_sort.c \
+				  simple/simple.c \
+				  simple/simple_cost.c \
+				  medium/medium.c \
+				  medium/medium_chunks.c \
+				  complex/complex.c \
+				  complex/complex_partition.c)
 
 # Benchmark
 
-BENCHMARK		= $(SRC_DIR)/bench/bench.c
+BENCHMARK		= $(addprefix $(SRC_DIR)/bench/, \
+				  bench.c \
+				  bench_operations.c)
 
-# Debugging
+# Error handling
 
-DEBUG			= $(SRC_DIR)/debug/debug.c
+ERROR			= $(SRC_DIR)/error/error.c
 
 # Mandatory sources
 
@@ -127,9 +125,8 @@ SRCS_MANDATORY	= $(MAIN) \
 				  $(STACK) \
 				  $(MOVEMENTS) \
 				  $(STRATEGIES) \
-				  $(UTILS) \
 				  $(BENCHMARK) \
-				  $(DEBUG)
+				  $(ERROR)
 
 # Objects
 

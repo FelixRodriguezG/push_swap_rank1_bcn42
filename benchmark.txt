@@ -1,7 +1,0 @@
-[bench] disorder: 49.07%
-[bench] strategy: Simple / O(n^2)
-[bench] total_ops: 544
-[bench] sa: 0 sb: 0 ss: 0
-[bench] pa: 97 pb: 97
-[bench] ra: 42 rb: 123 rr: 44
-[bench] rra: 47 rrb: 44 rrr: 50
