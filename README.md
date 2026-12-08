@@ -140,32 +140,46 @@ The complexity classes below concern **emitted Push_swap operations**, as requir
 
 | Strategy | Algorithm | Operation-count target | Auxiliary space |
 | --- | --- | --- | --- |
-| Simple | Minimum extraction | O(n²) | O(1) |
+| Simple | Greedy insertion (cheapest move first) | O(n²) | O(1) |
 | Medium | Rank-based chunks | O(n√n), target discussed below | O(1) |
 | Complex | Recursive MSD radix partitioning | O(n log n) | O(log n) |
 | Adaptive | Disorder-based dispatch | Depends on regime | O(log n) worst case |
 
 All strategies share O(n) storage for the input nodes; auxiliary space excludes that storage and streamed output.
 
-### Simple — minimum extraction
+### Simple — greedy insertion
 
-The baseline algorithm repeatedly finds the minimum value in A, rotates it to the top using the shorter direction, and pushes it to B. When A is empty, the elements are pushed back to A, restoring ascending order.
+Inputs of five or fewer elements are delegated to `small_sort`. Otherwise the algorithm (`srcs/strategies/simple/simple.c`) works in four steps:
 
-For a stack of size k, bringing a target to the top needs at most floor(k/2) rotations. Summing these bounds and adding the 2n pushes gives O(n²) emitted instructions. This strategy is straightforward to reason about and provides a useful baseline against more elaborate methods.
+1. **Seed:** push the first two elements of A to B with `pb pb`.
+2. **A → B:** while A holds more than three elements, compute for every element of A its target in B (the largest value smaller than it, or the maximum of B if none) and the cost of rotating both stacks so that the element and its target reach the top. The cheapest candidate is moved and pushed with `pb`. B therefore stays in circular descending order.
+3. **Sort three:** `sort_three` orders the three elements left in A with at most two instructions.
+4. **B → A:** while B is not empty, compute for every element of B its target in A (the smallest value larger than it, or the minimum of A if none), move the cheapest candidate and push it with `pa`. A stays in circular ascending order. Finally, `move_to_top` rotates the minimum of A to the top.
+
+The cost of a candidate (`srcs/strategies/simple/simple_cost.c`) compares four direction combinations: forward/forward, reverse/reverse, forward/reverse and reverse/forward, where the reverse distance of position p in a stack of size m is p − m. When both rotations go in the same direction they are merged into `rr` or `rrr`, so the cost is max(|rA|, |rB|); otherwise it is |rA| + |rB|. The search stops early when a candidate costs zero.
+
+There are O(n) transfers and each one needs at most O(n) rotations, which gives O(n²) emitted instructions. In practice the greedy choice and the merged rotations keep the constant small, which is why this strategy performs well on inputs that are already almost sorted.
 
 #### Flow chart
 
 ```mermaid
 flowchart TD
-    A1[Start with A populated and B empty] --> A2{Is A empty?}
-    A2 -->|No| A3[Find the minimum value in A]
-    A3 --> A4[Rotate A in the shorter direction until the minimum is on top]
-    A4 --> A5[pb]
-    A5 --> A2
-    A2 -->|Yes| A6{Is B empty?}
-    A6 -->|No| A7[pa]
-    A7 --> A6
-    A6 -->|Yes| A8[End: A is sorted]
+    A1[Start with A populated and B empty] --> A0{n ≤ 5?}
+    A0 -->|Yes| A9[small_sort]
+    A0 -->|No| A2[pb, pb]
+    A2 --> A3{More than 3 elements in A?}
+    A3 -->|Yes| A4[For each element of A: target in B and rotation cost]
+    A4 --> A5[Rotate both stacks for the cheapest candidate, using rr or rrr when possible]
+    A5 --> A6[pb]
+    A6 --> A3
+    A3 -->|No| A7[sort_three]
+    A7 --> A8{Is B empty?}
+    A8 -->|No| B1[For each element of B: target in A and rotation cost]
+    B1 --> B2[Rotate both stacks for the cheapest candidate]
+    B2 --> B3[pa]
+    B3 --> A8
+    A8 -->|Yes| B4[Rotate the minimum of A to the top]
+    B4 --> B5[End: A is sorted]
 ```
 
 ### Medium — rank-based chunk sorting
@@ -284,7 +298,7 @@ double compute_disorder(const t_stack *stack)
 | 0.2 ≤ D < 0.5 | Medium | O(n√n) target |
 | 0.5 ≤ D ≤ 1 | Complex | O(n log n) |
 
-The cutoffs follow the subject's required regimes. Simple extraction is the baseline for low disorder; chunking provides an intermediate strategy; MSD offers a predictable bit-depth bound for highly disordered inputs. The thresholds are not presented as experimentally optimal, and low-disorder inputs are not guaranteed to be inexpensive under minimum extraction. Explicit selectors allow the methods to be compared on identical inputs.
+The cutoffs follow the subject's required regimes. Greedy insertion handles low disorder, where few elements are out of place and the cheapest moves are short; chunking provides an intermediate strategy; MSD offers a predictable bit-depth bound for highly disordered inputs. The thresholds are not presented as experimentally optimal, and low-disorder inputs are not guaranteed to be inexpensive under greedy insertion. Explicit selectors allow the methods to be compared on identical inputs.
 
 #### Flow chart
 
@@ -333,23 +347,23 @@ The campaign covered 576 generated input cases: 400 random inputs, 153 exhaustiv
 
 | Size | Strategy | Min | Median | Mean | P95 | Max | Minimum | Good | Excellent |
 | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 100 | Simple | 1,236 | 1,458 | 1,466.9 | 1,605 | 1,684 | 100.0% | 66.0% | 0.0% |
+| 100 | Simple | 494 | 561 | 560.4 | 601 | 634 | 100.0% | 100.0% | 100.0% |
 | 100 | Medium | 558 | 646 | 646.5 | 707 | 736 | 100.0% | 100.0% | 93.0% |
 | 100 | Complex (MSD) | 714 | 757 | 757.9 | 779 | 799 | 100.0% | 100.0% | 0.0% |
 | 100 | Adaptive | 558 | 707.5 | 696.1 | 775 | 799 | 100.0% | 100.0% | 49.0% |
-| 500 | Simple | 29,708 | 32,309.5 | 32,313.9 | 33,760 | 34,794 | 0.0% | 0.0% | 0.0% |
+| 500 | Simple | 4,800 | 5,098 | 5,089.7 | 5,308 | 5,425 | 100.0% | 100.0% | 100.0% |
 | 500 | Medium | 5,451 | 5,849 | 5,865.3 | 6,173 | 6,353 | 100.0% | 100.0% | 1.0% |
 | 500 | Complex (MSD) | 5,198 | 5,272 | 5,272.7 | 5,320 | 5,347 | 100.0% | 100.0% | 100.0% |
 | 500 | Adaptive | 5,219 | 5,310 | 5,527.7 | 6,032 | 6,353 | 100.0% | 100.0% | 55.5% |
 
-P95 is the nearest-rank 95th percentile. Threshold rates use the strict limits defined by the subject; they measure operation count, not sorting correctness. A forced strategy can sort successfully while exceeding a performance threshold.
+The Simple rows were measured separately for the current greedy insertion (200 random inputs per size, generated in the same ranges as the evaluation sheet, every output accepted by the checker). P95 is the nearest-rank 95th percentile. Threshold rates use the strict limits defined by the subject; they measure operation count, not sorting correctness. A forced strategy can sort successfully while exceeding a performance threshold.
 
 **Key findings:**
 
 - **100 integers:** Medium averaged 646.5 operations; 186 of 200 runs met the excellent threshold.
 - **500 integers:** Complex MSD averaged 5,272.7 operations, with a maximum of 5,347. All 200 random runs met the excellent threshold.
 - **Adaptive (default):** all 400 random inputs met the good and minimum thresholds. Excellent performance was achieved in 49% of the 100-element runs and 55.5% of the 500-element runs.
-- **Simple:** all random 500-element inputs were sorted correctly, but none met the minimum operation threshold. This illustrates the cost of the quadratic baseline when forced on large, disordered inputs.
+- **Simple (greedy insertion):** all 400 random inputs were sorted correctly and met the excellent threshold, with the lowest means of the forced strategies (560.4 for 100 and 5,089.7 for 500). Its O(n²) bound is an upper bound on emitted instructions, not a prediction for these sizes: choosing the cheapest move and merging rotations into `rr`/`rrr` keeps the constant small. The price is CPU time, since every step evaluates every candidate.
 
 ### Adaptive strategy selection in the random sample
 
