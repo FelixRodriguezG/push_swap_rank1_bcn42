@@ -12,6 +12,17 @@ This implementation follows subject version 1.2 and explores three sorting algor
 
 The objective is not merely to sort correctly, but to understand the trade-offs between operation count, computational overhead, memory usage and implementation complexity. The solver does not claim to produce a mathematically minimal sequence for every permutation.
 
+## Quick summary
+
+| Strategy | Idea | Bound (emitted operations) | Mean ops, 100 / 500 random integers |
+| --- | --- | --- | ---: |
+| Simple | Greedy insertion: always perform the cheapest move | O(n²) | 560 / 5,090 |
+| Medium | Rank chunks of width 3·⌈√n⌉, then maximum-first reconstruction | O(n√n) | 647 / 5,865 |
+| Complex | Binary MSD radix partitioning of ranks | O(n log n) | 758 / 5,273 |
+| Adaptive (default) | Disorder D < 0.2 → Simple, D < 0.5 → Medium, otherwise Complex | depends on D | 696 / 5,528 |
+
+Every strategy delegates inputs of five or fewer elements to `small_sort`. Details and measurement method: [Measured performance](#measured-performance).
+
 ## Contents
 
 - [Instructions](#instructions)
@@ -23,6 +34,7 @@ The objective is not merely to sort correctly, but to understand the trade-offs 
 - [Bonus: checker](#bonus-checker)
 - [Contributions](#contributions)
 - [Resources](#resources)
+  - [Use of AI](#use-of-ai)
 
 ## Instructions
 
@@ -132,7 +144,7 @@ flowchart TD
     H --> I[Optional benchmark to stderr]
 ```
 
-The custom `checker` is a separate executable. It parses the initial integers into stack A, initializes B as empty, reads instructions from standard input with `get_next_line`, validates and executes each instruction, and checks the final state at EOF. It does not echo the instructions it executes.
+The bonus `checker` is a separate executable described in [Bonus: checker](#bonus-checker).
 
 ## Sorting strategies
 
@@ -141,7 +153,7 @@ The complexity classes below concern **emitted Push_swap operations**, as requir
 | Strategy | Algorithm | Operation-count target | Auxiliary space |
 | --- | --- | --- | --- |
 | Simple | Greedy insertion (cheapest move first) | O(n²) | O(1) |
-| Medium | Rank-based chunks | O(n√n), target discussed below | O(1) |
+| Medium | Rank-based chunks | O(n√n) (argued below) | O(1) |
 | Complex | Recursive MSD radix partitioning | O(n log n) | O(log n) |
 | Adaptive | Disorder-based dispatch | Depends on regime | O(log n) worst case |
 
@@ -158,13 +170,13 @@ Inputs of five or fewer elements are delegated to `small_sort`. Otherwise the al
 
 The cost of a candidate (`srcs/strategies/simple/simple_cost.c`) compares four direction combinations: forward/forward, reverse/reverse, forward/reverse and reverse/forward, where the reverse distance of position p in a stack of size m is p − m. When both rotations go in the same direction they are merged into `rr` or `rrr`, so the cost is max(|rA|, |rB|); otherwise it is |rA| + |rB|. The search stops early when a candidate costs zero.
 
-There are O(n) transfers and each one needs at most O(n) rotations, which gives O(n²) emitted instructions. In practice the greedy choice and the merged rotations keep the constant small, which is why this strategy performs well on inputs that are already almost sorted.
+There are O(n) transfers and each one needs at most O(n) rotations, which gives O(n²) emitted instructions. In practice the greedy choice and the merged rotations keep the constant small on both random and nearly sorted inputs in our measurements. The price is CPU time: each of the O(n) steps evaluates O(n) candidates, and each evaluation searches O(n) nodes for the target and positions, so the search costs O(n³) CPU time in the worst case without emitting any instruction.
 
 #### Flow chart
 
 ```mermaid
 flowchart TD
-    A1[Start with A populated and B empty] --> A0{n ≤ 5?}
+    A1[Start with A populated and B empty] --> A0{At most 5 elements?}
     A0 -->|Yes| A9[small_sort]
     A0 -->|No| A2[pb, pb]
     A2 --> A3{More than 3 elements in A?}
@@ -192,7 +204,23 @@ Values are mapped to consecutive ranks from 0 to n−1. A chunk contains up to `
 4. Advance the chunk boundaries when the current range is exhausted.
 5. Repeatedly move the maximum remaining element of B to its top and push it back to A.
 
-The chunk width balances the number of ranges against the work needed within each range. The intended operation model is O(n√n): O(√n) ranges of width O(√n), with a partitioning budget of O(n) per range and an ideally localized reconstruction costing O(√n) per element. However, the current maximum-extraction phase does not establish a worst-case O(√n) distance for every extraction. A strict O(n√n) worst-case bound therefore remains to be demonstrated; O(n²) is a conservative upper bound for the full implementation. Empirical measurements complement, but do not replace, that proof.
+#### Why Medium meets the O(n√n) target
+
+Let c = 3·⌈√n⌉ be the chunk width (`get_chunk_size`). There are ⌈n/c⌉, that is O(√n), chunks.
+
+- **Reconstruction: at most c + 1 operations per element.** During the push phase, the upper half of each chunk stays on top of B and the lower half is sent to the bottom with `rb` or `rr` (`resolve_pending_rb`). B therefore ends, from top to bottom, as U<sub>k</sub> … U<sub>1</sub> U<sub>0</sub> L<sub>0</sub> L<sub>1</sub> … L<sub>k</sub>: the elements of the highest chunk form one block of at most c nodes that wraps around the top/bottom boundary of B. The maximum of B always belongs to the highest remaining chunk, so `move_to_top` reaches it in at most c rotations by the shorter side, and those rotations only move nodes of that block. When the block is exhausted, the next chunk forms the new boundary block. Each `pa` therefore costs at most c + 1 operations, n·(c + 1) = O(n√n) in total. This bound follows directly from the code.
+- **Push phase: about one sweep of A per chunk.** `find_closest` takes the chunk member nearest to the top in either direction, so a chunk is collected while walking around A roughly once: O(n) rotations plus one `pb` and at most one `rb`/`rr` per element. Over O(√n) chunks this gives O(n√n). Because the nearest-first walk can change direction, this part is an argument rather than a strict proof; a worst-case analysis of nearest-first walks only guarantees an extra logarithmic factor.
+- **Measured growth.** The ratio between emitted operations and n√n stays bounded as n grows, while the ratio to n log n keeps increasing, which is the behavior of an O(n√n) method:
+
+| n | Mean ops (Medium) | ops / (n√n) | ops / (n log₂ n) |
+| ---: | ---: | ---: | ---: |
+| 100 | 644 | 0.64 | 0.97 |
+| 200 | 1,677 | 0.59 | 1.10 |
+| 500 | 5,908 | 0.53 | 1.32 |
+| 1,000 | 15,613 | 0.49 | 1.57 |
+| 2,000 | 42,025 | 0.47 | 1.92 |
+
+Each row averages 12 random inputs (5 for 1,000 and 2,000).
 
 #### Flow chart
 
@@ -226,7 +254,9 @@ Instead of processing every bit across the whole stack from least to most signif
 - In B, ranks with a one are pushed to A; ranks with a zero remain in B.
 - Each recursive call handles a known-size segment and the next lower bit. Higher ranks are placed before lower ranks are pushed on top of them.
 - Rotations are restored when necessary to protect elements outside the active segment.
-- Partitioning stops as soon as the required number of elements has been transferred. Segments of one or two elements use direct base cases.
+- Partitioning stops as soon as the required number of elements has been transferred.
+- The first call is `msd_sort_a(n, bits(n − 1) − 1)`. For a segment of `size` elements, `zeros = min(2^bit, size)` and `ones = size − zeros`; when `ones` is 0 the bit separates nothing and the call moves on to the next bit without emitting operations.
+- Base cases: a segment of two elements in A only needs `sa` if inverted; a segment of at most two elements in B uses `msd_small_b` (`sb` if the smaller one is on top, then `pa` for each).
 
 Because ranks are consecutive and distinct, each recursive segment has a predictable zero/one population. At each bit level, disjoint segments contain at most n elements in total. Partitioning, including restoration, costs O(n) emitted operations per level; there are O(log n) levels, yielding O(n log n) operations and O(log n) recursive auxiliary space.
 
@@ -236,69 +266,54 @@ The preprocessing implementation computes ranks by pairwise comparisons in O(n²
 
 ```mermaid
 flowchart TD
-    C1["Assign ranks from 0 to n minus 1"] --> C2["Find the most significant relevant bit"]
-    C2 --> C3["Call msd_sort_a with the segment size and bit"]
-    C3 --> C4{"Is the segment size at most 2?"}
-    C4 -->|Yes| C5["Handle the segment with a direct base case"]
-    C5 --> C15(["Return from this recursive call"])
-    C4 -->|No| C6["Partition the active segment by the current bit"]
-    C6 --> C7{"Is the active segment in A?"}
-    C7 -->|Yes| C8["In A: push zero-bit ranks to B; rotate one-bit ranks"]
-    C7 -->|No| C9["In B: push one-bit ranks to A; rotate zero-bit ranks"]
-    C8 --> C10["Restore local rotations when required"]
-    C9 --> C10
-    C10 --> C11["Recurse on the higher-rank partition with the next lower bit"]
-    C11 --> C12["Recurse on the lower-rank partition with the next lower bit"]
-    C12 --> C13{"Does another partition require sorting?"}
-    C13 -->|Yes| C4
-    C13 -->|No| C14["All recursive segments are sorted"]
+    C1["Assign ranks 0 to n minus 1"] --> C2["msd_sort_a(n, bits(n minus 1) minus 1)"]
+    subgraph SA["msd_sort_a(size, bit): segment on top of A"]
+        A1{"size at most 2?"} -->|Yes| A2["sa if the two are inverted; return"]
+        A1 -->|No| A3["zeros = min(2^bit, size), ones = size minus zeros"]
+        A3 --> A4{"ones = 0?"}
+        A4 -->|Yes| A5["msd_sort_a(size, bit minus 1)"]
+        A4 -->|No| A6["partition_a: bit 0 to B with pb, bit 1 rotated with ra"]
+        A6 --> A7["rra the rotations if the segment is smaller than A"]
+        A7 --> A8["msd_sort_a(ones, bit minus 1)"]
+        A8 --> A9["msd_sort_b(zeros, bit minus 1)"]
+    end
+    subgraph SB["msd_sort_b(size, bit): segment on top of B"]
+        B1{"size at most 2?"} -->|Yes| B2["msd_small_b: sb if needed, then pa each; return"]
+        B1 -->|No| B3["zeros and ones as in A"]
+        B3 --> B4{"ones = 0?"}
+        B4 -->|Yes| B5["msd_sort_b(size, bit minus 1)"]
+        B4 -->|No| B6["partition_b: bit 1 to A with pa, bit 0 rotated with rb"]
+        B6 --> B7["rrb the rotations if the segment is smaller than B"]
+        B7 --> B8["msd_sort_a(ones, bit minus 1)"]
+        B8 --> B9["msd_sort_b(zeros, bit minus 1)"]
+    end
+    C2 --> A1
 ```
 
 ### Adaptive — disorder-based selection
 
 The adaptive strategy measures the initial disorder of stack A before any operations are performed. The implementation traverses the circular doubly linked list and counts each pair of elements exactly once.
 
-The following function is taken directly from `srcs/stack/stack_metrics.c`:
+`compute_disorder` (`srcs/stack/stack_metrics.c`) visits every pair of positions (i, j) with i above j and counts the pairs whose values are inverted:
 
-```c
-double compute_disorder(const t_stack *stack)
-{
-    const t_stack *i;
-    const t_stack *j;
-    long          mistakes;
-    long          total_pairs;
-
-    if (!stack || stack->next == stack)
-        return (0.0);
-    mistakes = 0;
-    total_pairs = 0;
-    i = stack;
-    while (i != stack->prev)
-    {
-        j = i->next;
-        while (j != stack)
-        {
-            if (i->value > j->value)
-                mistakes++;
-            total_pairs++;
-            j = j->next;
-        }
-        i = i->next;
-    }
-    return ((double)mistakes / total_pairs);
-}
+```text
+D = inverted pairs / (n(n − 1) / 2)
 ```
 
-`total_pairs` counts every pair visited, while `mistakes` counts only pairs in which the first value is greater than the second. Their ratio gives the disorder `D`, a value between 0 and 1. Empty and single-element stacks return `0.0` directly to avoid division by zero. A sorted input has D = 0; a reverse-sorted input has D = 1.
+D lies between 0 and 1: a sorted input has D = 0 and a reverse-sorted input has D = 1. Empty and single-element stacks return 0 directly to avoid a division by zero. The measurement costs O(n²) CPU time and emits no instruction.
 
 | Initial disorder | Selected method | Operation target |
 | --- | --- | --- |
 | D = 0 | No sorting | 0 instructions |
 | 0 < D < 0.2 | Simple | O(n²) |
-| 0.2 ≤ D < 0.5 | Medium | O(n√n) target |
+| 0.2 ≤ D < 0.5 | Medium | O(n√n) |
 | 0.5 ≤ D ≤ 1 | Complex | O(n log n) |
 
-The cutoffs follow the subject's required regimes. Greedy insertion handles low disorder, where few elements are out of place and the cheapest moves are short; chunking provides an intermediate strategy; MSD offers a predictable bit-depth bound for highly disordered inputs. The thresholds are not presented as experimentally optimal, and low-disorder inputs are not guaranteed to be inexpensive under greedy insertion. Explicit selectors allow the methods to be compared on identical inputs.
+The cutoffs follow the subject's required regimes. Greedy insertion handles low disorder, where few elements are out of place and the cheapest moves are short; chunking provides an intermediate strategy; MSD offers a predictable bit-depth bound for highly disordered inputs. The thresholds are not presented as experimentally optimal. Explicit selectors allow the methods to be compared on identical inputs.
+
+**Why not always Simple?** Simple has the lowest average on our random samples, but that is an empirical result for these sizes: its guaranteed bound is only O(n²) operations, and its candidate search costs O(n³) CPU time. The adaptive mode follows the regimes required by the subject and keeps the O(n log n) guarantee of Complex for highly disordered inputs.
+
+For n ≤ 5 every strategy delegates to `small_sort`. The benchmark label still shows the selected strategy (for example `Adaptive(Simple)`), not the routine that emitted the operations.
 
 #### Flow chart
 
@@ -322,7 +337,19 @@ flowchart TD
 
 ### Built-in benchmark
 
-`--bench` prints initial disorder (two decimal places), selected strategy and operation complexity, total instructions, and individual counts for all eleven instructions. The operation stream remains on stdout, while benchmark metrics are sent to stderr.
+`--bench` prints the initial disorder as a percentage with two decimals, the strategy and its complexity class, the total number of instructions and the count of each of the eleven instructions. The operation stream remains on stdout, while benchmark metrics are sent to stderr. Example for `./push_swap --bench 4 67 3 87 23 -10 0 42`:
+
+```text
+[bench] disorder: 57.14%
+[bench] strategy: Adaptive(Complex) / O(n log n)
+[bench] total_ops: 21
+[bench] sa: 1 sb: 1 ss: 0
+[bench] pa: 6 pb: 6
+[bench] ra: 5 rb: 2 rr: 0
+[bench] rra: 0 rrb: 0 rrr: 0
+```
+
+With an explicit selector the label omits the adaptive wrapper, for example `Complex / O(n log n)`.
 
 ```sh
 ./push_swap --complex --bench 4 67 3 87 23 > operations.txt 2> benchmark.txt
@@ -341,7 +368,9 @@ The limits are strict inequalities, not inclusive.
 
 ### Measured performance
 
-An internal development validation suite was run after restoring operation output in benchmark mode. The suite is not included in the submitted repository; the manual evaluation checklist below requires no additional script. It used seed `42`, 200 random inputs per size (the same inputs for each strategy), and every permutation of sizes 2 through 5. All 2,304 strategy/input combinations passed, with zero failures reported by the suite, including its separate input-validation checks.
+An internal development validation suite, not included in the submitted repository, was run with seed `42`: 200 random inputs per size (the same inputs for each strategy) and every permutation of sizes 2 through 5. All 2,304 strategy/input combinations passed, including the suite's separate input-validation checks. The manual evaluation checklist below requires no additional script.
+
+Simple was later rewritten as greedy insertion, so its rows come from a separate run of the current code: 200 random inputs per size in the evaluation-sheet ranges plus all 152 permutations of sizes 2 through 5, every output accepted by the checker. The other rows are unchanged from the seed-42 suite.
 
 The campaign covered 576 generated input cases: 400 random inputs, 153 exhaustive permutations, 22 structured and disorder-boundary cases, and one signed-integer-limit case. The results below include **only the random inputs**, so each row summarizes 200 validated runs.
 
@@ -356,12 +385,12 @@ The campaign covered 576 generated input cases: 400 random inputs, 153 exhaustiv
 | 500 | Complex (MSD) | 5,198 | 5,272 | 5,272.7 | 5,320 | 5,347 | 100.0% | 100.0% | 100.0% |
 | 500 | Adaptive | 5,219 | 5,310 | 5,527.7 | 6,032 | 6,353 | 100.0% | 100.0% | 55.5% |
 
-The Simple rows were measured separately for the current greedy insertion (200 random inputs per size, generated in the same ranges as the evaluation sheet, every output accepted by the checker). P95 is the nearest-rank 95th percentile. Threshold rates use the strict limits defined by the subject; they measure operation count, not sorting correctness. A forced strategy can sort successfully while exceeding a performance threshold.
+P95 is the nearest-rank 95th percentile. Threshold rates use the strict limits defined by the subject; they measure operation count, not sorting correctness. A forced strategy can sort successfully while exceeding a performance threshold.
 
 **Key findings:**
 
-- **100 integers:** Medium averaged 646.5 operations; 186 of 200 runs met the excellent threshold.
-- **500 integers:** Complex MSD averaged 5,272.7 operations, with a maximum of 5,347. All 200 random runs met the excellent threshold.
+- **100 integers:** Simple had the lowest mean (560.4); Medium averaged 646.5 operations, with 186 of 200 runs below the excellent threshold.
+- **500 integers:** Simple averaged 5,089.7 and Complex MSD 5,272.7 (maximum 5,347); both met the excellent threshold in every run.
 - **Adaptive (default):** all 400 random inputs met the good and minimum thresholds. Excellent performance was achieved in 49% of the 100-element runs and 55.5% of the 500-element runs.
 - **Simple (greedy insertion):** all 400 random inputs were sorted correctly and met the excellent threshold, with the lowest means of the forced strategies (560.4 for 100 and 5,089.7 for 500). Its O(n²) bound is an upper bound on emitted instructions, not a prediction for these sizes: choosing the cheapest move and merging rotations into `rr`/`rrr` keeps the constant small. The price is CPU time, since every step evaluates every candidate.
 
@@ -374,13 +403,16 @@ The Simple rows were measured separately for the current greedy insertion (200 r
 
 Random permutations tend to have disorder near 0.5. As a result, the adaptive strategy often switches between Medium and Complex. This explains why the default mode does not always select the algorithm with the lowest average operation count for a given input size. The explicit strategy flags remain useful for controlled comparisons, while the adaptive dispatcher preserves the subject-defined disorder regimes.
 
-The separate structured and inversion-boundary cases also passed correctness checks, including the transitions immediately below, at and above 0.2 and 0.5. These cases are not included in the random-input statistics. For example, reverse-sorted inputs in Complex mode required 850 operations for 100 elements and 5,766 for 500, illustrating why excellent performance on a random sample is not a universal bound.
+The separate structured and inversion-boundary cases also passed correctness checks, including the transitions immediately below, at and above 0.2 and 0.5. These cases are not included in the random-input statistics. For example, reverse-sorted inputs required 850 operations for 100 elements and 5,766 for 500 in Complex mode. The default mode gives the same counts, because D = 1 selects Complex, so a reverse-sorted input of 100 elements is good but not excellent.
 
-These measurements describe this test campaign, not an asymptotic proof, a guarantee for every permutation, or an official evaluation result. The custom bonus checker was not used for this campaign.
+These measurements describe this test campaign, not an asymptotic proof, a guarantee for every permutation, or an official evaluation result. The seed-42 suite did not use the custom bonus checker; the Simple re-run did.
 
 ## Manual evaluation checklist
 
 The following tests can be run from the project root. Commands use **Bash** on Linux/WSL and standard command-line utilities. If your interactive shell is Fish, run `bash` first.
+
+<details>
+<summary>Show the ten test groups</summary>
 
 ### 1. Makefile targets
 
@@ -521,6 +553,7 @@ Generate unique integers with GNU `shuf`. Keep each generated input unchanged wh
 
 ```bash
 mapfile -t ARG < <(shuf -i 0-999999 -n 100)
+./push_swap --simple --bench "${ARG[@]}" | ./checker_linux "${ARG[@]}"
 ./push_swap --medium --bench "${ARG[@]}" | ./checker_linux "${ARG[@]}"
 ./push_swap --complex --bench "${ARG[@]}" | ./checker_linux "${ARG[@]}"
 ./push_swap --bench "${ARG[@]}" | ./checker_linux "${ARG[@]}"
@@ -528,12 +561,13 @@ mapfile -t ARG < <(shuf -i 0-999999 -n 100)
 
 ```bash
 mapfile -t ARG < <(shuf -i 0-999999 -n 500)
+./push_swap --simple --bench "${ARG[@]}" | ./checker_linux "${ARG[@]}"
 ./push_swap --medium --bench "${ARG[@]}" | ./checker_linux "${ARG[@]}"
 ./push_swap --complex --bench "${ARG[@]}" | ./checker_linux "${ARG[@]}"
 ./push_swap --bench "${ARG[@]}" | ./checker_linux "${ARG[@]}"
 ```
 
-**Expected:** `OK` in every case. Compare `total_ops` with the [subject performance thresholds](#subject-performance-thresholds). For the default adaptive mode, the minimum targets are fewer than 2,000 operations for 100 integers and fewer than 12,000 for 500 integers. Medium is particularly effective at 100 elements; Complex MSD is particularly effective at 500 elements in the development sample. Individual results may vary.
+**Expected:** `OK` in every case. Compare `total_ops` with the [subject performance thresholds](#subject-performance-thresholds). For the default adaptive mode, the minimum targets are fewer than 2,000 operations for 100 integers and fewer than 12,000 for 500 integers. In the development sample Simple had the lowest mean at both sizes, followed by Medium at 100 elements and Complex at 500 elements. Individual results vary.
 
 Repeat with freshly generated inputs to avoid relying on a single favorable permutation. To count emitted instructions independently of benchmark mode:
 
@@ -615,9 +649,7 @@ printf 'sa' | ./checker 2 1
 ./checker < /dev/null
 ```
 
-**Expected:** the first command prints `OK`; the second prints `KO`; `sa` on `2 1` prints `OK`; `sa` followed by `rra` on `3 2 1` prints `OK`; `pb` leaves B non-empty and therefore prints `KO`. Each malformed instruction and invalid argument must print `Error` on standard error. The final no-argument command produces no output.
-
-The checker must print only `OK` or `KO` for valid input. It must not echo the operations it executes. Invalid input or an unknown instruction must print `Error` to standard error.
+**Expected:** the first command prints `OK`; the second prints `KO`; `sa` on `2 1` prints `OK`; `sa` followed by `rra` on `3 2 1` prints `OK`; `pb` leaves B non-empty and therefore prints `KO`. Each malformed instruction and invalid argument must print `Error` on standard error; `printf 'sa'` is rejected because every instruction must end with a newline. The final no-argument command produces no output.
 
 Exercise all eleven operations and compare the custom checker with the supplied reference checker:
 
@@ -631,7 +663,9 @@ mapfile -t ARG < <(shuf -i 0-999999 -n 100)
 ./push_swap "${ARG[@]}" | ./checker "${ARG[@]}"
 ```
 
-**Expected:** both checkers print `KO` for the eleven-operation sequence and agree with each other; each `push_swap` pipeline prints `OK`. Repeat with 500 integers. These commands are evaluation tests, not a claim that every possible input or instruction sequence has been exhaustively tested.
+**Expected:** both checkers print `KO` for the eleven-operation sequence and agree with each other; each `push_swap` pipeline prints `OK`. Repeat with 500 integers.
+
+</details>
 
 
 ## Bonus: checker
@@ -656,7 +690,7 @@ For valid input, the checker prints only `OK` or `KO`; it does not print the ope
 
 ## Contributions
 
-This project was developed entirely through **mob programming**. Both learners worked together on the same codebase, discussing technical decisions, designing algorithms, implementing features, debugging issues and reviewing the results collaboratively rather than dividing the project into individually owned modules.
+This project was developed entirely through **mob programming**. Both learners worked together on the same codebase throughout the whole development: we alternated the role of writing code, while the other learner reviewed and proposed changes, and every design or implementation decision was discussed and applied by consensus. The project was not divided into individually owned modules, which is why both rows below are intentionally identical.
 
 | 42 login | Contributions |
 | --- | --- |
@@ -677,12 +711,12 @@ Both learners share responsibility for the entire implementation and its technic
 ## Resources
 
 - Donald E. Knuth — *The Art of Computer Programming*, Volume 3: Sorting and Searching.
-- NIST Dictionary of Algorithms and Data Structures — algorithm terminology and complexity concepts.
-- Princeton Algorithms — Radix Sorts, MSD and LSD partitioning principles.
-- GNU Make Manual — build targets and dependencies.
-- 42 Norminette — coding-style validation.
+- [NIST Dictionary of Algorithms and Data Structures](https://xlinux.nist.gov/dads/) — algorithm terminology and complexity concepts.
+- [Princeton Algorithms, 5.1 String Sorts](https://algs4.cs.princeton.edu/51radix/) — radix sorts, MSD and LSD partitioning principles.
+- [GNU Make Manual](https://www.gnu.org/software/make/manual/) — build targets and dependencies.
+- [42 Norminette](https://github.com/42School/norminette) — coding-style validation.
 - Push_swap subject v1.2 — authoritative project requirements and evaluation criteria.
 
-## Use of AI
+### Use of AI
 
 ChatGPT was used as a learning and review aid to discuss sorting strategies, reason about pointer manipulation and recursive partitions, identify optimization opportunities, interpret benchmark output, and assist with drafting this README and an internal development validation tool (not included in the submitted repository), and the manual evaluation checklist. Algorithm choices and generated material must be understood, tested and reviewed by both learners before submission. This disclosure should be updated if additional AI-assisted tasks are performed during bonus development.
